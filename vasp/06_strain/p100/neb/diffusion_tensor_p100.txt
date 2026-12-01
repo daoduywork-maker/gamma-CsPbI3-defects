@@ -1,0 +1,4 @@
+# V_I+ vacancy diffusivity at 300 K (cm^2/s), nu = 1e12 Hz; (100) strain
+# eps(%)   D_aa        D_bb        D_cc       D_cc/D_aa  D_bb/D_aa  max|chk-D|/D
+ -1.0   2.460e-09  3.108e-09  4.341e-09   1.76       1.26       5.6e-06
+ +0.0   3.066e-09  2.587e-09  4.065e-09   1.33       0.84       4.9e-06
