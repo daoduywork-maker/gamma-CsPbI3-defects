@@ -26,6 +26,8 @@ Subcommands (run from the project root; the cluster has no Python):
              python3 vasp/build_vasp.py strain
   strain_super step 6c: strained 160-atom supercells, perfect and V_I+ on 4c and 8d
              python3 vasp/build_vasp.py strain_super
+  delta_clamp  step 11: delta forced onto a gamma film clamped at +1%, three orientations
+             python3 vasp/build_vasp.py delta_clamp
   strain_delta step 6: delta cells, same strains on each of its three planes, E(x) scans
              python3 vasp/build_vasp.py strain_delta
   slabvac    step 7 test: 2x2 copy of a relaxed slab with +1 vacancies at its centre
@@ -574,6 +576,65 @@ def cmd_strain_delta(a):
     print("\n".join(rows))
 
 
+# delta forced onto the in-plane lattice of a clamped gamma film (+1%), lowest-misfit orientations
+# (rectangular, axes aligned, gamma repeats <= 2). Each entry: gamma face, then the two delta axes
+# (index) lying along the two gamma in-plane axes, with their in-plane strains in % (from the match
+# m*G = p*D with the clamped gamma lengths), and the free (out-of-plane) delta axis.
+CLAMP_G = {"ab": (8.4542, 9.0392), "ac": (8.4542, 12.5260), "bc": (9.0392, 12.5260)}   # gamma +1% clamp
+CLAMP_O = {   # name: (gamma face, {delta axis: (gamma axis length, gamma repeats, delta repeats)}, free axis)
+    "O1": ("ab", {2: (8.4542, 2, 1), 0: (9.0392, 1, 2)}, 1),
+    "O2": ("ac", {2: (8.4542, 2, 1), 0: (12.5260, 2, 5)}, 1),
+    "O3": ("bc", {2: (9.0392, 2, 1), 0: (12.5260, 2, 5)}, 1),
+}
+CLAMP_X = tuple(range(-6, 9))   # % on the free axis
+
+
+def cmd_delta_clamp(a):
+    """delta-CsPbI3 with its in-plane lattice forced onto a gamma film clamped at +1% (step 11).
+
+    For each orientation the two in-plane delta axes take the length set by the coincidence
+    m*G = p*D (G a clamped gamma axis, D the delta axis), the free axis is scanned, atoms relax
+    at fixed cell. The 20-atom cell carries the same strain as the matched supercell.
+    Folders: vasp/11_clamp/delta/<O>/x<d>/; chains file vasp/chains_clamp.txt (4 chains).
+    """
+    cell = sort_atoms(read(a.cell, format="vasp"))
+    L0 = cell.cell.lengths()
+    with open(os.path.join(os.path.dirname(a.cell), "KPOINTS")) as f:
+        k = tuple(int(x) for x in f.read().split("\n")[3].split())
+    out = os.path.join(HERE, "11_clamp", "delta")
+    rows = ["delta cell: %s, a0 %.4f, b0 %.4f, c0 %.4f A, k %s; gamma clamped at +1%%" % (a.cell, *L0, "x".join(map(str, k))), ""]
+    dirs = []
+    for name, (face, inplane, free) in CLAMP_O.items():
+        L = list(L0)
+        txt = []
+        for ax, (g, m, n) in inplane.items():
+            L[ax] = m * g / n
+            txt.append("delta %s = %d x %.4f / %d = %.4f A (%+.2f%%)" % ("abc"[ax], m, g, n, L[ax], 100 * (L[ax] / L0[ax] - 1)))
+        for dx in CLAMP_X:
+            Lx = list(L)
+            Lx[free] = L0[free] * (1 + dx / 100)
+            at = cell.copy()
+            at.set_cell(np.diag(Lx), scale_atoms=True)
+            d = os.path.join(out, name, "x%+d" % dx)
+            os.makedirs(d, exist_ok=True)
+            write_poscar(os.path.join(d, "POSCAR"), at, "delta clamped to gamma %s" % face)
+            write_kpoints(os.path.join(d, "KPOINTS"), k)
+            incar(os.path.join(d, "INCAR"),
+                  "delta-CsPbI3 on clamped gamma %s (%s), free axis %+d%%" % (face, name, dx),
+                  base_tags(".FALSE.") + [
+                      "Relaxation: atoms only, cell fixed (E(x) scan)",
+                      ("IBRION", 2, "conjugate gradient"), ("ISIF", 2, "fixed cell"),
+                      ("NSW", 150, ""), ("EDIFFG", EDIFFG, "eV/A")] + para_tags(10, 4))
+            dirs.append(os.path.relpath(d, HERE))
+        rows.append("%s: gamma %s face; %s; free axis %s scanned %+d..%+d%%" % (name, face, "; ".join(txt), "abc"[free], CLAMP_X[0], CLAMP_X[-1]))
+    with open(os.path.join(out, "report.txt"), "w") as f:
+        f.write("\n".join(rows) + "\n")
+    ch = [dirs[i::4] for i in range(4)]
+    with open(os.path.join(HERE, "chains_clamp.txt"), "w") as f:
+        f.write("\n".join(" ".join(c) for c in ch) + "\n")
+    print("\n".join(rows)); print("chains: %s runs, %s" % (len(dirs), [len(c) for c in ch]))
+
+
 STRAIN_FIT = os.path.join(HERE, "06_strain", "unit", "fit.txt")
 
 
@@ -820,6 +881,9 @@ def main():
     p = sub.add_parser("strain_delta")
     p.add_argument("--cell", default="vasp/05_reference_phases/delta_CsPbI3/CONTCAR", help="relaxed delta cell")
     p.add_argument("--eps", type=float, nargs="+")
+    p = sub.add_parser("delta_clamp")
+    p.add_argument("--cell", default="vasp/05_reference_phases/delta_CsPbI3/CONTCAR", help="relaxed delta cell")
+    p.set_defaults(func=cmd_delta_clamp)
     p = sub.add_parser("strain100")
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")

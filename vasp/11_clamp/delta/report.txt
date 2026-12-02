@@ -1,0 +1,5 @@
+delta cell: vasp/05_reference_phases/delta_CsPbI3/CONTCAR, a0 4.7583, b0 10.4198, c0 17.6629 A, k 8x4x2; gamma clamped at +1%
+
+O1: gamma ab face; delta c = 2 x 8.4542 / 1 = 16.9084 A (-4.27%); delta a = 1 x 9.0392 / 2 = 4.5196 A (-5.02%); free axis b scanned -6..+8%
+O2: gamma ac face; delta c = 2 x 8.4542 / 1 = 16.9084 A (-4.27%); delta a = 2 x 12.5260 / 5 = 5.0104 A (+5.30%); free axis b scanned -6..+8%
+O3: gamma bc face; delta c = 2 x 9.0392 / 1 = 18.0784 A (+2.35%); delta a = 2 x 12.5260 / 5 = 5.0104 A (+5.30%); free axis b scanned -6..+8%
