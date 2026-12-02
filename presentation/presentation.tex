@@ -90,6 +90,10 @@
 \newcommand{\RT}{A.~van Hattem \emph{et al.} (2023), \emph{Ternary system CsI--PbI$_2$--BiI$_3$ and thermodynamic stability of cesium metal halide perovskites}, J.\ Phys.\ Chem.\ C \textbf{127}, 17482.}
 \newcommand{\RU}{A.~Marronnier \emph{et al.} (2018), \emph{Anharmonicity and disorder in the black phases of cesium lead iodide used for stable inorganic perovskite solar cells}, ACS Nano \textbf{12}, 3477.}
 \newcommand{\RV}{G.\,H.~Vineyard (1957), \emph{Frequency factors and isotope effects in solid state rate processes}, J.\ Phys.\ Chem.\ Solids \textbf{3}, 121.}
+\newcommand{\RW}{Y.~Kumagai, F.~Oba (2014), \emph{Electrostatics-based finite-size corrections for first-principles point defect calculations}, Phys.\ Rev.\ B \textbf{89}, 195205.}
+\newcommand{\RX}{A.~Togo, I.~Tanaka (2015), \emph{First principles phonon calculations in materials science}, Scr.\ Mater.\ \textbf{108}, 1.}
+\defref{Kumagai 2014}{2014}{Electrostatics-based finite-size corrections for first-principles point defect calculations}
+\defref{Togo 2015}{2015}{First principles phonon calculations in materials science}
 \defref{NREL 2026}{2026}{Best research-cell efficiency chart}
 \defref{Sutton 2018}{2018}{Cubic or orthorhombic? Revealing the crystal structure of metastable black-phase CsPbI$_3$ by theory and experiment}
 \defref{Steele 2019}{2019}{Thermal unequilibrium of strained black CsPbI$_3$ thin films}
@@ -123,7 +127,7 @@
 \author{Duy M. Dao}
 \institute{School of Materials Science and Engineering, Tsinghua University}
 \setbeamertemplate{title separator}{{\color{thupurple}\rule{\linewidth}{1.5pt}}\par\vspace{0.3em}}
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 
@@ -249,7 +253,7 @@
 \section{Methods}
 
 \begin{frame}{Computational settings}
-  \scriptsize
+  \scriptsize\renewcommand{\arraystretch}{1.0}
   \begin{tabular}{p{0.15\textwidth}p{0.36\textwidth}p{0.41\textwidth}}
     \toprule
     & Setting & Reason \\
@@ -260,18 +264,53 @@
     HSE06 + SOC & Band edges, 20-atom cell & Corrects the PBEsol gap for the charge-state analysis \\
     \midrule
     Supercell & 2$\times$2$\times$2, 160 atoms, $k$ 2$\times$2$\times$2, cell fixed & Vacancy images 16.7--24.8 \AA\ apart \\
-    Strain & $\varepsilon = -1,\ -0.5,\ 0,\ +0.5,\ +1$\,\% on $a$ and $b$, $c$ from an $E(c)$ fit & Tensile end matches the clamping strain of Steele \emph{et al.} (2019) \\
-    Force limit & 0.01 eV/\AA\ (NEB 0.03 eV/\AA) & \\
+    Strain (001) & $\varepsilon = -1$ to $+1$\,\% on $a$ and $b$, $c$ from an $E(c)$ fit & Tensile end matches the clamping strain of Steele \emph{et al.} (2019) \\
+    Strain (100) & $\pm1$\,\% on $b$ and $c$, $a$ from an $E(a)$ fit & Second film orientation, lower strain energy \\
+    Force limit & 0.01 eV/\AA\ (NEB 0.03 eV/\AA, S2 checked at 0.01) & \\
     NEB & CI-NEB, 4 moving images & Climbing image gives the saddle point \\
     Cross-check & Quantum ESPRESSO & Lattice within 0.5\,\%, S1 barrier within 0.02 eV \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.3em}
-  Workflow as in the group's earlier work\cit{Xu 2017, Xu 2019}. Potentials and cutoff on the next slide.
-
   \vspace{0.2em}
-  {\scriptsize Sources, top to bottom: VASP\cit{Kresse 1996}, PBEsol\cit{Perdew 2008}, HSE06\cit{Krukau 2006}, strain scan\cit{Xu 2019}, CI-NEB\cit{Henkelman 2000}.}
+  {\scriptsize Workflow as in the group's earlier work\cit{Xu 2017, Xu 2019}. Sources, top to bottom: VASP\cit{Kresse 1996}, PBEsol\cit{Perdew 2008}, HSE06\cit{Krukau 2006}, strain scan\cit{Xu 2019}, CI-NEB\cit{Henkelman 2000}.}
+\end{frame}
+
+\begin{frame}{What was calculated, and how}
+  \scriptsize
+  \begin{tabular}{p{0.17\textwidth}p{0.38\textwidth}p{0.37\textwidth}}
+    \toprule
+    Question & Calculation & Output \\
+    \midrule
+    \textbf{1. $\gamma$ against $\delta$} & 20-atom cells strained on each plane, free axis scanned; $\delta$ coherent or relaxed & $\Delta U(\varepsilon)$ at 0 K \\
+    & Harmonic phonons (phonopy, 0.01 \AA; $\gamma$ 80, $\delta$ 120 atoms) at 0 and $\pm1$\,\% & $\Delta F(T,\varepsilon) = \Delta U + \Delta F_\mathrm{vib}$ \\
+    & $\delta$ forced onto a $\gamma$ film clamped at +1\,\% (3 orientations, \run) & Driving force inside the clamp \\
+    \midrule
+    \textbf{2. Formation} & 160-atom cells, $V_\mathrm{I}^{+}$ on 4c and 8d, (001) and (100) strain & $E_f(\varepsilon)$, preferred site \\
+    & eFNV correction, HSE06 + SOC band edges & Charge state, $\varepsilon(+/0)$ \\
+    \midrule
+    \textbf{3. Migration} & CI-NEB of the 4 fast hops (S1, S2, S4, S5) at $\pm1$\,\%, path from the unstrained run & Barriers $E_a(\varepsilon)$ \\
+    & Master equation on the 12-site network, $\nu = 10^{12}$ Hz, 300 K & Diffusion tensor $D_{aa}, D_{bb}, D_{cc}$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Formation energy and the charge correction}
+  \small
+  Defect formation follows from the grand potential of the open system. At 0 K (electrons and nuclei) the free-energy change reduces to the DFT energy change:
+  \[
+    E_f(V_\mathrm{I}^{q}) = E(V_\mathrm{I}^{q}) - E(\mathrm{perfect}) + \mu_\mathrm{I} + q\,(E_\mathrm{VBM} + E_F) + E_\mathrm{corr}
+  \]
+  \vspace{-0.6em}
+  \[
+    E_\mathrm{corr} = E_\mathrm{lat} + q\,\big\langle \Delta V + \varphi_\mathrm{PC} \big\rangle_\mathrm{far}, \qquad
+    \varepsilon(q/q') = \frac{E_f(q;E_F{=}0) - E_f(q';E_F{=}0)}{q' - q}
+  \]
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item $E_\mathrm{lat}$: Ewald energy of a point charge in the anisotropic static dielectric (electronic + ionic, DFPT)\cit{Kumagai 2014}.
+    \item Alignment from the atomic-site potentials outside the inscribed sphere ($R \approx 8.3$ \AA, about 107 atoms).
+    \item $E_\mathrm{lat} = 0.049$ eV, alignment $-0.04$ eV, so \textbf{$E_\mathrm{corr} = +0.006$ to $+0.013$ eV} at every strain. The strong ionic screening keeps the correction small.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Potentials and convergence tests}
@@ -388,8 +427,8 @@
   \begin{itemize}\setlength{\itemsep}{0pt}
     \item \textbf{Pristine stability (left).} $\Delta H_f$ = $-4.985$ eV for CsPbI$_3$ against $-3.079$ (CsI) and $-1.827$ eV (PbI$_2$). $\gamma$ is stable against CsI + PbI$_2$ by only 79 meV per formula unit, so the allowed $\Delta\mu$ region is a thin strip.
     \item \textbf{The strip sets the two lines (right).} I-rich (A, B, with solid I$_2$) gives $\Delta\mu_\mathrm{I} = 0$. I-poor (D, with Pb metal and CsI) gives $\Delta\mu_\mathrm{I} = -0.953$ eV. Every allowed $\mu_\mathrm{I}$ lies between the two lines.
-    \item \textbf{Charge state.} $E_F$ spans the gap. With the HSE06 + SOC edges, $\varepsilon(+/0)$ lies 0.44 eV above the CBM, so \alert{$V_\mathrm{I}$ is $+1$ for every Fermi level in the gap}.
-    \item I-rich $E_f(V_\mathrm{I}^+)$ = 0.65 eV at the VBM. I-poor $E_f < 0$ below $E_F \approx 0.3$ eV. Freysoldt correction\cit{Freysoldt 2014} still to add.
+    \item \textbf{Charge state.} $E_F$ spans the gap. With the HSE06 + SOC edges, $\varepsilon(+/0)$ lies 0.45 eV above the CBM, so \alert{$V_\mathrm{I}$ is $+1$ for every Fermi level in the gap}.
+    \item I-rich $E_f(V_\mathrm{I}^+)$ = 0.63 eV at the VBM, with the eFNV correction\cit{Freysoldt 2014, Kumagai 2014}. I-poor $E_f < 0$ below $E_F \approx 0.3$ eV.
   \end{itemize}
 \end{frame}
 
@@ -543,38 +582,121 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Vacancy formation under strain}
+\begin{frame}{Free energy with phonons}
   \begin{columns}[c]
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.48\textwidth}
       \centering
-      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{ef_strain.png}
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{gamma_delta_F.png}
     \end{column}
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.5\textwidth}
       \centering\scriptsize
-      \begin{tabular}{lcccc}
+      \begin{tabular}{lccc}
         \toprule
-        $\varepsilon$ & $\Delta E$ (eV) & VBM (eV) & 8d -- 4c & $E_f$ (eV) \\
+        & $-1$\,\% & 0 & $+1$\,\% \\
         \midrule
-        $-1$\,\% & 0.431 & 1.969 & $-4.3$ meV & \textbf{0.668} \\
-        $-0.5$\,\% & 0.484 & 1.915 & +0.4 meV & \textbf{0.671} \\
-        0 & 0.527 & 1.849 & +0.9 meV & \textbf{0.644} \\
-        +0.5\,\% & 0.562 & 1.782 & $-3.3$ meV & \textbf{0.620} \\
-        +1\,\% & 0.604 & 1.718 & $-6.5$ meV & \textbf{0.601} \\
+        $F_\gamma - F_\delta$, 0 K (meV/f.u.) & 77 & 74 & 75 \\
+        $F_\gamma - F_\delta$, 300 K & \textbf{41} & \textbf{20} & \textbf{25} \\
+        $\gamma$ below $\delta$ above & 613 K & 403 K & 437 K \\
         \bottomrule
       \end{tabular}
-
-      \vspace{0.2em}
-      {\tiny $\Delta E = E(V_\mathrm{I}^{+}) - E(\mathrm{perfect})$, lower site. $E_f$ at I-rich, $E_F$ at each strained VBM, alignment from the Cs core potentials.}
 
       \vspace{0.4em}
       \raggedright\footnotesize
       \begin{itemize}\setlength{\itemsep}{1pt}
-        \item \textbf{Tension.} The raw energy rises, but the VBM drops faster. \alert{$E_f$ falls by about 0.043 eV per \%} from 0 to +1\,\%, about 5$\times$ more vacancies at +1\,\% (300 K).
-        \item \textbf{Compression.} $E_f$ rises to about 0.67 eV by $-0.5$\,\% and then stays flat. The VBM rise cancels the drop in $\Delta E$.
-        \item \textbf{Sites.} Degenerate near zero strain, 8d lower by 3--7 meV at $+0.5$, $+1$ and $-1$\,\%.
+        \item $\gamma$ has the higher vibrational entropy, so heating favours $\gamma$\cit{Togo 2015}.
+        \item $\delta$ barely changes with strain. \alert{Compression stiffens the soft tilt modes of $\gamma$} and adds 21 meV/f.u.\ at 300 K.
+        \item Neither strain stabilises $\gamma$, at 0 K or at 300 K.
+        \item Harmonic, fixed cell, 80-atom $\gamma$ cell: the size of the strain effect is qualitative.
       \end{itemize}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Vacancy formation under strain}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{ef_strain.png}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{lccc}
+        \toprule
+        $E_f(V_\mathrm{I}^{+})$ (eV) & $-1$\,\% & 0 & $+1$\,\% \\
+        \midrule
+        (001) & 0.655 & 0.627 & \textbf{0.580} \\
+        (100) & 0.646 & 0.627 & \textbf{0.593} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.2em}
+      {\tiny I-rich, $E_F$ at each strained VBM, lower site, eFNV included.}
+
+      \vspace{0.4em}
+      \raggedright\footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \textbf{Tension makes vacancies easier} on both planes: $-0.038$ eV per \% on (001), $-0.027$ on (100). At 300 K this means about $6\times$ and $4\times$ more vacancies at +1\,\%.
+        \item \textbf{Compression} raises $E_f$ by 0.02--0.03 eV.
+        \item The valence-band top moves faster than the raw defect energy, so the band edge sets the trend.
+        \item \textbf{Preferred site flips} under (100) strain: 4c at $-1$\,\%, 8d at +1\,\%.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Barriers under strain}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{neb_strain.png}
+
+      {\scriptsize (001) strain, barrier from the 8d end}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{lcccc}
+        \toprule
+        Barrier (eV) & S2 & S4 & S1 & S5 \\
+        \midrule
+        0 & 0.326 & 0.325 & 0.345 & 0.348 \\
+        (001) $-1$\,\% & 0.332 & 0.332 & 0.349 & 0.367 \\
+        (001) $+1$\,\% & 0.316 & 0.308 & 0.330 & 0.329 \\
+        (100) $-1$\,\% & 0.322 & \textbf{0.303} & \textbf{0.363} & 0.340 \\
+        (100) $+1$\,\% & \multicolumn{4}{c}{\run} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4em}
+      \raggedright\footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \textbf{(001):} tension lowers all four barriers by 0.008--0.019 eV per \%.
+        \item \textbf{(100) compression is mixed:} S1 rises, S4 and S5 fall. The hops respond to the plane, not only to the sign.
+        \item \textbf{Convergence:} S2 rerun at 0.01 eV/\AA\ lowers each barrier by 9--13 meV, whereas the change from $-1$ to $+1$\,\% stays at $-0.018$ eV (was $-0.016$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Diffusion tensor under strain}
+  \centering\small
+  \begin{tabular}{lcccc}
+    \toprule
+    300 K ($10^{-9}$ cm$^2$/s) & $D_{aa}$ & $D_{bb}$ & $D_{cc}$ & $D_{bb}/D_{aa}$ \\
+    \midrule
+    0 & 3.07 & 2.59 & 4.07 & 0.84 \\
+    (001) $-1$\,\% & 2.33 & 2.05 & 2.84 & 0.88 \\
+    (001) $+1$\,\% & \textbf{6.36} & \textbf{4.60} & \textbf{8.03} & 0.72 \\
+    (100) $-1$\,\% & 2.46 & \textbf{3.11} & 4.34 & \textbf{1.26} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \raggedright\small
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{(001) strain changes the amount.} +1\,\% doubles $D$ on every axis. With $6\times$ more vacancies, the iodide flux grows about tenfold.
+    \item \textbf{(100) strain changes the direction.} $a$ slows by 20\,\%, $b$ speeds up by 20\,\%, and $b$ overtakes $a$.
+    \item Strain differences are reliable to a few meV, so the trends hold even though the absolute barriers carry $\pm0.01$ eV.
+  \end{itemize}
 \end{frame}
 
 % =====================================================================
@@ -587,13 +709,14 @@
     Part & Item & State \\
     \midrule
     Setup & Lattice, supercells, QE cross-check & \done \\
-    Phase & Stability strip; $\delta$ relaxed; $\gamma$ and $\delta$ strain scans; SOC check & \done \\
-    Formation & Site energies; HSE06 + SOC edges; charge state ($+1$ only) & \done \\
-    & Strained supercells $-1$, $-0.5$, +0.5, +1\,\% & \done \\
-    & Freysoldt correction & \nxt \\
-    Migration & 7 barriers ($+1$); diffusivity tensor, KMC check & \done \\
-    & Strained NEBs: S2, S4, S1, S5 & \nxt \\
-    Side result & CsI-terminated slab: tilt recovers within about 1 nm & \done \\
+    Phase & $\gamma$ and $\delta$ strain scans; phonons at 0 and $\pm1$\,\% & \done \\
+    & $\delta$ forced onto the clamped $\gamma$ film & \run \\
+    Formation & Charge state ($+1$ only); eFNV correction & \done \\
+    & (001) strain $-1$ to $+1$\,\%; (100) strain $\pm1$\,\% & \done \\
+    Migration & 7 barriers ($+1$); tensor, KMC check & \done \\
+    & (001) strained NEBs; (100) $-1$\,\% NEBs and tensor & \done \\
+    & (100) $+1$\,\% NEBs & \run \\
+    Checks & Tight-force NEB; dielectric tensor (DFPT) & \done \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -601,26 +724,26 @@
 \begin{frame}{Points for discussion}
   \small
   \begin{enumerate}
-    \item \textbf{Strained NEBs.} Four fast hops (S2, S4, S1, S5) at four strains make 16 NEBs of 2--4 days on 4 nodes each. S2 and S4 alone carry most of the transport.
-    \item \textbf{Charge state.} $V_\mathrm{I}$ is $+1$ throughout the gap (HSE06 + SOC), so the charge-state question is answered without a neutral NEB.
-    \item \textbf{Phase result.} Strain does not stabilise $\gamma$ against $\delta$ at $\pm$1\,\%; both limits reported, with the kinetic reading.
-    \item \textbf{Contrast with Steele \emph{et al.} (2019).} Their DFT found strain destabilised $\delta$ strongly against $\gamma$. How $\delta$ is strained (its own lattice here, the film interface there) needs a check.
-    \item \textbf{Prefactors.} Kept at $10^{12}$ Hz; the axis order of the tensor stays open.
+    \item \textbf{Kinetic trap.} Bulk strain does not favour $\gamma$. The running $\delta$-on-clamp calculation tests whether $\gamma\rightarrow\delta$ stays downhill inside a clamped film.
+    \item \textbf{Contrast with Steele \emph{et al.} (2019).} Their $\delta$ was forced onto the $\gamma$ film, ours onto its own lattice. The two answer different questions and agree.
+    \item \textbf{Soft modes.} The phonon strain effect sits in modes below 0.6 THz. A 2$\times$2$\times$2 $\gamma$ check is possible but not needed for the sign.
+    \item \textbf{Prefactors.} Kept at $10^{12}$ Hz (Smolders \emph{et al.} (2024): 1.1--1.2 THz).
     \item \textbf{Fermi level.} A self-consistent $E_F$ needs acceptors ($V_\mathrm{Pb}$, $V_\mathrm{Cs}$), outside the present scope.
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{Summary}
+\begin{frame}{Key findings}
   \small
-  \begin{itemize}
-    \item \textbf{$V_\mathrm{I}$ is $+1$ for every Fermi level in the gap} (HSE06 + SOC edges). Its energies and barriers are robust at PBEsol.
-    \item \textbf{Four short hops within 0.02 eV} (0.326--0.348 eV) carry the transport, each axis on a different hop. The tensor is nearly isotropic.
-    \item \textbf{Strain does not stabilise $\gamma$}: the $\gamma$--$\delta$ gap (79 meV/f.u.) is smallest at zero strain and grows by up to 5 meV at $\pm$1\,\%. Clamping must act kinetically.
-    \item \textbf{Tension lowers the vacancy formation energy} by about 0.043 eV per \%, while compression beyond $-0.5$\,\% changes little. Tensile films hold more iodine vacancies.
-  \end{itemize}
-  \vspace{0.6em}
+  \begin{enumerate}\setlength{\itemsep}{3pt}
+    \item \textbf{Strain does not stabilise $\gamma$.} The $\gamma$--$\delta$ gap changes by 1--2 meV/f.u.\ at 0 K. At 300 K compression even favours $\delta$ (+21 meV/f.u.). Clamped films stay black for kinetic reasons.
+    \item \textbf{$V_\mathrm{I}$ is $+1$ for every Fermi level}, with $E_f = 0.63$ eV (I-rich). The eFNV correction is only +0.01 eV.
+    \item \textbf{Tension makes vacancies easier}: about $6\times$ (001) and $4\times$ (100) more at +1\,\%.
+    \item \textbf{Tension speeds migration}: (001) +1\,\% doubles $D$, so the iodide flux grows about tenfold.
+    \item \textbf{The strained plane sets the direction}: (100) compression turns $b$ into the faster in-plane axis.
+  \end{enumerate}
+  \vspace{0.5em}
   \centering
-  \textbf{Next: strained NEBs (does tension also lower the barriers?) and the Freysoldt correction.}
+  \alert{\textbf{Strain controls how many iodine vacancies form and how fast and in which direction they move, not which phase is stable.}}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{References}
@@ -648,6 +771,8 @@
     \item[] \RT
     \item[] \RU
     \item[] \RV
+    \item[] \RW
+    \item[] \RX
   \end{itemize}
 \end{frame}
 
