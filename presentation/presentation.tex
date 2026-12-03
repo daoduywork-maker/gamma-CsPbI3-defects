@@ -181,28 +181,40 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Strain affects the phase and ion migration in different ways}
-  \footnotesize
+\begin{frame}{Strain and the phase: clamping keeps the black phase}
+  \centering
+  \includegraphics[width=0.8\linewidth]{clamping_schematic.png}
+
+  \vspace{0.3em}
+  \raggedright\scriptsize
   \begin{itemize}\setlength{\itemsep}{1pt}
-    \item \textbf{Clamping keeps the black phase.} Films quenched from 330\,$^\circ$C on glass or ITO kept about 1\,\% in-plane tensile strain and stayed black\cit{Steele 2019, Steele 2021}. Nanoplates on mica agreed\cit{Le 2023}.
+    \item \textbf{How the strain forms.} Films annealed at 330\,$^\circ$C on glass or ITO shrink more than the substrate on cooling. The substrate holds them, which leaves about 1\,\% in-plane tension\cit{Steele 2019}.
+    \item \textbf{What it does.} Clamped films stayed black, whereas the same material scraped off the substrate turned yellow below 230\,$^\circ$C\cit{Steele 2019, Steele 2021}. Nanoplates on mica agreed\cit{Le 2023}.
+    \item \textbf{Open point.} Whether the clamp makes $\gamma$ the stable phase or only slows its change into $\delta$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Strain and ion migration}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2pt}
     \item \textbf{Tensile strain tends to lower migration barriers.} In CsPbI$_2$Br the barrier fell from 0.67 to 0.55 eV at +1.5\,\% and rose to 0.79 eV at $-1.5$\,\%\cit{Xue 2020}.
     \item \textbf{Compression slows ions (group work).} In Cs$_2$AgInBr$_6$ a compressive biaxial strain of only 0.5\,\% raised the Ag$_i^+$ barrier from 0.15 to 0.24 eV\cit{Xu 2019}.
     \item \textbf{The response is hop-resolved.} In Pnma CsPbBr$_3$ the diffusivity tensor changed differently along each axis, and not monotonically\cit{Smolders 2024}.
     \item \textbf{Bulk \cpi\ under strain}\cit{Zhang 2025}. Two migration paths, neutral vacancy by default. HSE06 + SOC (this work) leaves $+1$ as the only stable charge state in the gap.
   \end{itemize}
-  \vspace{0.2em}
-  \alert{\textbf{Overall.} Tensile strain helps the phase but speeds up ion migration. No study has put both on one strain scale for \cpi.}
+  \vspace{0.4em}
+  \alert{\textbf{Overall.} Tensile strain may help the phase but speeds up ion migration. No study has put both on one strain scale for \cpi.}
 \end{frame}
 
 \begin{frame}{Question 1: does strain change the $\gamma$--$\delta$ balance?}
-  \footnotesize
+  \scriptsize
   \textbf{Question.} How biaxial strain in the (001) plane changes the $\gamma$--$\delta$ energy difference.
 
   \vspace{0.3em}
   \textbf{To calculate.}
   \begin{itemize}
     \item $\gamma$ at each strain: $a = a_0(1+\varepsilon)$, $b = b_0(1+\varepsilon)$, $c$ from a cubic fit of $E(c)$\cit{Xu 2019}.
-    \item $\delta$ at the same strain, strained on its own planes (coherent) and relaxed (incoherent).
+    \item $\delta$ in two limits. \textbf{Coherent}: $\delta$ is strained by the same \% on whichever of its own planes costs least, as if it grew on the same substrate. \textbf{Incoherent}: $\delta$ is fully relaxed, as if it detached. The real film lies between the two.
     \item Energy difference and strain energy per formula unit,
     \[ \Delta E_{\gamma\delta}(\varepsilon) = \frac{E_\gamma(\varepsilon)}{N_\gamma} - \frac{E_\delta(\varepsilon)}{N_\delta},\qquad E_s(\varepsilon) = \frac{E(\varepsilon) - E(0)}{N}. \]
   \end{itemize}
@@ -211,7 +223,7 @@
     \begin{itemize}
       \item \textbf{Biaxial.} A substrate clamps a film in both in-plane directions, and the film normal relaxes\cit{Steele 2019}.
       \item \textbf{(001).} The $ab$ plane of the Pnma cell, with the long $c$ axis free, as in Zhang \emph{et al.} (2025), who found (001) strain the most favourable for the black phase.
-      \item \textbf{Open point.} Films keep the long $b$ and $c$ axes in-plane, the (100) plane\cit{Steele 2019}.
+      \item \textbf{(100).} Films keep the long $b$ and $c$ axes in-plane\cit{Steele 2019}, so (100) was tested too. Neither plane favours $\gamma$ (results section).
     \end{itemize}
   \end{block}
 \end{frame}
@@ -303,14 +315,34 @@
   \]
   \vspace{-0.6em}
   \[
-    E_\mathrm{corr} = E_\mathrm{lat} + q\,\big\langle \Delta V + \varphi_\mathrm{PC} \big\rangle_\mathrm{far}, \qquad
+    E_\mathrm{corr} = E_\mathrm{lat} - q\,\big\langle \Delta V - \varphi_\mathrm{PC} \big\rangle_\mathrm{far}, \qquad
     \varepsilon(q/q') = \frac{E_f(q;E_F{=}0) - E_f(q';E_F{=}0)}{q' - q}
   \]
   \begin{itemize}\setlength{\itemsep}{2pt}
-    \item $E_\mathrm{lat}$: Ewald energy of a point charge in the anisotropic static dielectric (electronic + ionic, DFPT)\cit{Kumagai 2014}.
+    \item $E_\mathrm{lat}$: Ewald energy of a point charge in the anisotropic static dielectric (electronic + ionic, DFPT)\cit{Kumagai 2014}. Formulas on the next slide.
     \item Alignment from the atomic-site potentials outside the inscribed sphere ($R \approx 8.3$ \AA, about 107 atoms).
     \item $E_\mathrm{lat} = 0.049$ eV, alignment $-0.04$ eV, so \textbf{$E_\mathrm{corr} = +0.006$ to $+0.013$ eV} at every strain. The strong ionic screening keeps the correction small.
   \end{itemize}
+\end{frame}
+
+\begin{frame}{eFNV correction step by step}
+  \footnotesize
+  \textbf{1. Model potential} of a point charge $q$ in the periodic cell, screened by the tensor $\bar\varepsilon$ (Ewald sum, $\|\mathbf r\|_\varepsilon = \sqrt{\mathbf r^{T}\bar\varepsilon^{-1}\mathbf r}$, $\|\mathbf G\|^2_\varepsilon = \mathbf G^{T}\bar\varepsilon\,\mathbf G$):
+  \[
+    \varphi_\mathrm{PC}(\mathbf r) = \frac{q}{4\pi\epsilon_0}\Bigg[\sum_{\mathbf R}\frac{\mathrm{erfc}\big(\gamma\|\mathbf r+\mathbf R\|_\varepsilon\big)}{\sqrt{\det\bar\varepsilon}\,\|\mathbf r+\mathbf R\|_\varepsilon}
+      + \frac{4\pi}{\Omega}\sum_{\mathbf G\neq0}\frac{e^{-\|\mathbf G\|^2_\varepsilon/4\gamma^2}}{\|\mathbf G\|^2_\varepsilon}\cos(\mathbf G\cdot\mathbf r) - \frac{\pi}{\Omega\gamma^2}\Bigg]
+  \]
+  \textbf{2. Lattice energy}, the interaction of the charge with its images and the background:
+  \[
+    E_\mathrm{lat} = -E_\mathrm{PC},\qquad
+    E_\mathrm{PC} = \frac{q^2}{8\pi\epsilon_0}\Bigg[\sum_{\mathbf R\neq0}\frac{\mathrm{erfc}(\gamma\|\mathbf R\|_\varepsilon)}{\sqrt{\det\bar\varepsilon}\,\|\mathbf R\|_\varepsilon}
+      + \frac{4\pi}{\Omega}\sum_{\mathbf G\neq0}\frac{e^{-\|\mathbf G\|^2_\varepsilon/4\gamma^2}}{\|\mathbf G\|^2_\varepsilon} - \frac{2\gamma}{\sqrt{\pi\det\bar\varepsilon}} - \frac{\pi}{\Omega\gamma^2}\Bigg]
+  \]
+  \textbf{3. Alignment.} $\Delta V_i = V_i(\mathrm{defect}) - V_i(\mathrm{perfect})$ at each atom (VASP core potential), compared with the model far from the defect:
+  \[
+    E_\mathrm{corr} = E_\mathrm{lat} - q\,\big\langle \Delta V_i - \varphi_\mathrm{PC}(\mathbf r_i)\big\rangle_{|\mathbf r_i| > R_\mathrm{WS}}
+  \]
+  {\scriptsize VASP prints $-\Delta V_i$ (electron energies), so the code adds $\varphi_\mathrm{PC}$ to the printed values. Checked against the simple-cubic Madelung constant.}
 \end{frame}
 
 \begin{frame}{Potentials and convergence tests}
@@ -491,7 +523,7 @@
 
 \begin{frame}{Diffusivity tensor of $V_\mathrm{I}^{+}$}
   \small
-  \textbf{Method.} Master equation on the full hop network of the unit cell (12 iodine sites), as Smolders \emph{et al.} (2024); prefactor $10^{12}$ Hz for every hop. Kinetic Monte Carlo on the same network agreed within 2\,\%.
+  \textbf{Method.} Master equation on the full hop network of the unit cell (12 iodine sites), as Smolders \emph{et al.} (2024); prefactor $10^{12}$ Hz for every hop.
 
   \vspace{0.3em}
   \begin{columns}[T]
@@ -553,11 +585,11 @@
       \end{tabular}
 
       \vspace{0.4em}
-      \small
+      \footnotesize
       \begin{itemize}
-        \item $c$ follows $\varepsilon$ with $\Delta c/c \approx -0.6\,\varepsilon$ (method of Xu \emph{et al.} (2019)).
-        \item Compression costs more than tension.
-        \item \textbf{3--5 meV per formula unit at $\pm$1\,\%}, small next to the 79 meV $\gamma$--$\delta$ gap.
+        \item \textbf{Why $E(c)$.} The substrate fixes $a$ and $b$, and $c$ must relax. VASP cannot relax one axis alone, so $c$ is scanned and the minimum of $E(c)$ gives $c(\varepsilon)$ and the strain energy (method of Xu \emph{et al.} (2019)).
+        \item $c$ follows $\varepsilon$ with $\Delta c/c \approx -0.6\,\varepsilon$. Compression costs more than tension.
+        \item \textbf{Internal energy only: strain raises the energy of $\gamma$} by 3--5 meV/f.u.\ at $\pm$1\,\%, so strain makes $\gamma$ less stable.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -570,13 +602,14 @@
       \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{strain_gamma_delta.png}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \small
+      \footnotesize
       \begin{itemize}
         \item $\delta$ strained on each of its three planes, free axis scanned (135 cells); $\gamma$ from its $E(c)$ scans.
         \item \textbf{Coherent} ($\delta$ strained too, most stable plane): 80.7, 79.3, \textbf{78.8}, 78.9, 79.8 meV/f.u.\ at $-1$ to +1\,\%.
         \item \textbf{Incoherent} ($\delta$ relaxed): 83.5, 80.1, \textbf{78.8}, 79.4, 82.0 meV/f.u.
-        \item \alert{The gap is smallest at $\varepsilon$ = 0}: $\pm$1\,\% strain makes $\gamma$ slightly \emph{less} stable in both limits.
-        \item Strain cannot stabilise $\gamma$ thermodynamically; clamping must act \textbf{kinetically}, in line with Steele \emph{et al.} (2021)
+        \item \alert{Internal energy only: strain makes $\gamma$ less stable.} The gap is smallest at $\varepsilon = 0$ and grows in both limits.
+        \item \textbf{(100) plane:} 77.9 and 79.3 meV/f.u.\ (coherent), 80.8 and 81.5 (incoherent) at $-1$ and $+1$\,\%. The largest gain for $\gamma$ is 0.8 meV, 1\,\% of the gap.
+        \item Next slide adds the vibrational entropy.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -601,11 +634,12 @@
       \end{tabular}
 
       \vspace{0.4em}
-      \raggedright\footnotesize
+      \raggedright\scriptsize
       \begin{itemize}\setlength{\itemsep}{1pt}
         \item $\gamma$ has the higher vibrational entropy, so heating favours $\gamma$\cit{Togo 2015}.
         \item $\delta$ barely changes with strain. \alert{Compression stiffens the soft tilt modes of $\gamma$} and adds 21 meV/f.u.\ at 300 K.
-        \item Neither strain stabilises $\gamma$, at 0 K or at 300 K.
+        \item \alert{With entropy too, strain makes $\gamma$ less stable}: the temperature above which $\gamma$ wins rises from 403 K to 437 K (+1\,\%) and 613 K ($-1$\,\%).
+        \item \textbf{Gibbs energy.} At fixed $T$ and $P$ the right potential is $G = F + PV$. With $\Delta V = 13$ \AA$^3$/f.u., $P\Delta V \approx 0.01$ meV/f.u.\ at 1 atm, so $G \approx F$.
         \item Harmonic, fixed cell, 80-atom $\gamma$ cell: the size of the strain effect is qualitative.
       \end{itemize}
     \end{column}
@@ -713,7 +747,7 @@
     & $\delta$ forced onto the clamped $\gamma$ film & \run \\
     Formation & Charge state ($+1$ only); eFNV correction & \done \\
     & (001) strain $-1$ to $+1$\,\%; (100) strain $\pm1$\,\% & \done \\
-    Migration & 7 barriers ($+1$); tensor, KMC check & \done \\
+    Migration & 7 barriers ($+1$); diffusion tensor & \done \\
     & (001) strained NEBs; (100) $-1$\,\% NEBs and tensor & \done \\
     & (100) $+1$\,\% NEBs & \run \\
     Checks & Tight-force NEB; dielectric tensor (DFPT) & \done \\
