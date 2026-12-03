@@ -54,6 +54,11 @@
     {\putlogo{thu_logo}{1.15cm}\hspace{0.35cm}\putlogo{mse_logo}{1.15cm}};
 \end{tikzpicture}}
 \newcommand{\cpi}{$\gamma$-CsPbI$_3$}
+\let\oldtextbf\textbf
+\renewcommand{\textbf}[1]{\textcolor{thupurple}{\oldtextbf{#1}}}
+\newcommand{\tabcap}[1]{\par\vspace{0.15em}{\scriptsize\color{black!60}\textit{#1}}\par}
+\newcommand{\up}[1]{\textcolor{red!80!black}{#1}}
+\newcommand{\dn}[1]{\textcolor{blue!75!black}{#1}}
 \newcommand{\done}{\textcolor{cs}{\textbf{done}}}
 \newcommand{\run}{\textcolor{iod}{\textbf{running}}}
 \newcommand{\nxt}{\textcolor{gray}{next}}
@@ -61,10 +66,11 @@
 
 % ---------- references: \cit{Steele 2019, Xue 2020} prints (Title, 2019; Title, 2020) in line ----------
 % Switch to (Steele 2019; Xue 2020) by changing \titlecitetrue to \titlecitefalse. Full entries on the last slide.
-\newif\iftitlecite \titlecitetrue
+\newif\iftitlecite \titlecitefalse
 \makeatletter
 \newcommand{\defref}[3]{\expandafter\def\csname rt@#1\endcsname{#3}\expandafter\def\csname ry@#1\endcsname{#2}}
-\newcommand{\citeone}[1]{\iftitlecite\emph{\csname rt@#1\endcsname}, \csname ry@#1\endcsname\else #1\fi}
+\newcommand{\citeone}[1]{\iftitlecite\emph{\csname rt@#1\endcsname}, \csname ry@#1\endcsname\else \csname ra@#1\endcsname, \csname ry@#1\endcsname\fi}
+\newcommand{\defauth}[2]{\expandafter\def\csname ra@#1\endcsname{#2}}
 \newcommand{\cit}[1]{\,{\scriptsize\color{gray}(\gdef\cit@sep{}\foreach \k in {#1}{\cit@sep\expandafter\citeone\expandafter{\k}\gdef\cit@sep{; }})}}
 \makeatother
 \newcommand{\refs}[1]{}
@@ -94,6 +100,20 @@
 \newcommand{\RX}{A.~Togo, I.~Tanaka (2015), \emph{First principles phonon calculations in materials science}, Scr.\ Mater.\ \textbf{108}, 1.}
 \defref{Kumagai 2014}{2014}{Electrostatics-based finite-size corrections for first-principles point defect calculations}
 \defref{Togo 2015}{2015}{First principles phonon calculations in materials science}
+\newcommand{\RAA}{B.~Conings \emph{et al.} (2015), \emph{Intrinsic thermal instability of methylammonium lead trihalide perovskite}, Adv.\ Energy Mater.\ \textbf{5}, 1500477.}
+\defref{Conings 2015}{2015}{Intrinsic thermal instability of methylammonium lead trihalide perovskite}
+\newcommand{\RAB}{M.~Saliba \emph{et al.} (2016), \emph{Incorporation of rubidium cations into perovskite solar cells improves photovoltaic performance}, Science \textbf{354}, 206.}
+\defref{Saliba 2016}{2016}{Incorporation of rubidium cations into perovskite solar cells improves photovoltaic performance}
+\newcommand{\RAC}{J.~Jeong \emph{et al.} (2021), \emph{Pseudo-halide anion engineering for $\alpha$-FAPbI$_3$ perovskite solar cells}, Nature \textbf{592}, 381.}
+\defref{Jeong 2021}{2021}{Pseudo-halide anion engineering for $\alpha$-FAPbI$_3$ perovskite solar cells}
+\newcommand{\RAD}{H.~Min \emph{et al.} (2021), \emph{Perovskite solar cells with atomically coherent interlayers on SnO$_2$ electrodes}, Nature \textbf{598}, 444.}
+\defref{Min 2021}{2021}{Perovskite solar cells with atomically coherent interlayers on SnO$_2$ electrodes}
+\newcommand{\RAE}{Y.~Wang \emph{et al.} (2019), \emph{Thermodynamically stabilized $\beta$-CsPbI$_3$-based perovskite solar cells with efficiencies $>$18\,\%}, Science \textbf{365}, 591.}
+\defref{Wang 2019}{2019}{Thermodynamically stabilized $\beta$-CsPbI$_3$-based perovskite solar cells with efficiencies $>$18\,\%}
+\newcommand{\RAF}{S.\,S.~Mali \emph{et al.} (2021), \emph{Implementing dopant-free hole-transporting layers and metal-incorporated CsPbI$_2$Br for stable all-inorganic perovskite solar cells}, ACS Energy Lett.\ \textbf{6}, 778.}
+\defref{Mali 2021}{2021}{Implementing dopant-free hole-transporting layers and metal-incorporated CsPbI$_2$Br for stable all-inorganic perovskite solar cells}
+\newcommand{\RAG}{A.~Al-Ashouri \emph{et al.} (2020), \emph{Monolithic perovskite/silicon tandem solar cell with $>$29\,\% efficiency by enhanced hole extraction}, Science \textbf{370}, 1300.}
+\defref{Al-Ashouri 2020}{2020}{Monolithic perovskite/silicon tandem solar cell with $>$29\,\% efficiency by enhanced hole extraction}
 \defref{NREL 2026}{2026}{Best research-cell efficiency chart}
 \defref{Sutton 2018}{2018}{Cubic or orthorhombic? Revealing the crystal structure of metastable black-phase CsPbI$_3$ by theory and experiment}
 \defref{Steele 2019}{2019}{Thermal unequilibrium of strained black CsPbI$_3$ thin films}
@@ -117,6 +137,37 @@
 \defref{Marronnier 2018}{2018}{Anharmonicity and disorder in the black phases of cesium lead iodide}
 \defref{Vineyard 1957}{1957}{Frequency factors and isotope effects in solid state rate processes}
 % paper card: the screenshot #1 (e.g. record_hybrid.png) if present, otherwise a text card
+\defauth{Kumagai 2014}{Kumagai and Oba}
+\defauth{Togo 2015}{Togo and Tanaka}
+\defauth{Conings 2015}{Conings \emph{et al.}}
+\defauth{Saliba 2016}{Saliba \emph{et al.}}
+\defauth{Jeong 2021}{Jeong \emph{et al.}}
+\defauth{Min 2021}{Min \emph{et al.}}
+\defauth{Wang 2019}{Wang \emph{et al.}}
+\defauth{Mali 2021}{Mali \emph{et al.}}
+\defauth{Al-Ashouri 2020}{Al-Ashouri \emph{et al.}}
+\defauth{NREL 2026}{NREL}
+\defauth{Sutton 2018}{Sutton \emph{et al.}}
+\defauth{Steele 2019}{Steele \emph{et al.}}
+\defauth{Steele 2021}{Steele \emph{et al.}}
+\defauth{Xue 2020}{Xue \emph{et al.}}
+\defauth{Smolders 2024}{Smolders \emph{et al.}}
+\defauth{Zhang 2025}{Zhang \emph{et al.}}
+\defauth{Arber 2025}{Arber \emph{et al.}}
+\defauth{Xu 2017}{Xu \emph{et al.}}
+\defauth{Xu 2019}{Xu \emph{et al.}}
+\defauth{Perdew 2008}{Perdew \emph{et al.}}
+\defauth{Kresse 1996}{Kresse and Furthm\"uller}
+\defauth{Henkelman 2000}{Henkelman \emph{et al.}}
+\defauth{Freysoldt 2014}{Freysoldt \emph{et al.}}
+\defauth{Krukau 2006}{Krukau \emph{et al.}}
+\defauth{Le 2023}{Le \emph{et al.}}
+\defauth{Park 2023}{Park \emph{et al.}}
+\defauth{Mali 2023}{Mali \emph{et al.}}
+\defauth{Mariotti 2023}{Mariotti \emph{et al.}}
+\defauth{van Hattem 2023}{van Hattem \emph{et al.}}
+\defauth{Marronnier 2018}{Marronnier \emph{et al.}}
+\defauth{Vineyard 1957}{Vineyard}
 \newcommand{\papercard}[5]{%
   \IfFileExists{#1}{\fcolorbox{thupurple!40}{white}{\includegraphics[width=0.95\linewidth,height=0.2\textheight,keepaspectratio]{#1}}}{%
   \fcolorbox{thupurple!40}{white}{\parbox{0.93\linewidth}{\raggedright\vspace{0.15em}\tiny\textcolor{gray}{#2}\par\vspace{0.1em}
@@ -160,6 +211,38 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Efficiency and stability in the same study}
+  \centering\tiny\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+  \begin{tabular}{p{0.12\linewidth}p{0.17\linewidth}p{0.1\linewidth}p{0.1\linewidth}p{0.04\linewidth}p{0.17\linewidth}p{0.05\linewidth}p{0.08\linewidth}}
+    \toprule
+    Study & Absorber & Efficiency (\%) & Light & $T$ ($^\circ$C) & Atmosphere, encapsulation & Time (h) & Retained (\%) \\
+    \midrule
+    \multicolumn{8}{l}{\textit{Hybrid single junction}} \\
+    Conings 2015 & MAPbI$_3$ films & -- & none & 85 & inert & -- & decomposed \\
+    Saliba 2016 & Rb/Cs/MA/FA mixed cation & 21.6 & 1 sun, MPP & 85 & polymer coated & 500 & 95 \\
+    Jeong 2021 & FAPbI$_3$ with formate & 25.6 (25.2 cert.) & operation & n.s. & n.s. & 450 & n.s. \\
+    Min 2021 & FAPbI$_3$-based & 25.8 (25.5 cert.) & continuous & n.s. & unencapsulated & 500 & 90 \\
+    \midrule
+    \multicolumn{8}{l}{\textit{All-inorganic single junction}} \\
+    Wang 2019 & $\beta$-CsPbI$_3$ & 18.4 (18.3 cert.) & 1 sun, MPP & n.s. & N$_2$, unencapsulated & 500 & 92 \\
+    Xue 2020 & CsPbI$_2$Br & 16.4 & none & 85 & N$_2$ & 1000 & 96 \\
+    Mali 2021 & CsPbI$_2$Br with Eu$^{2+}$ & 15.3 & 1 sun, LED & 85 & air, 65--75\,\% RH, unencapsulated & 1000 & 87 \\
+    Mali 2023 & CsPbI$_3$, $\beta$/$\gamma$ heterojunction & $>$21.5 & 1 sun, MPP & n.s. & n.s. & $>$200 & stable \\
+    \midrule
+    \multicolumn{8}{l}{\textit{Perovskite/silicon tandem}} \\
+    Al-Ashouri 2020 & Cs/FA/MA, I/Br top cell & 29.15 cert. & 1 sun, MPP & 25 & air, 30--40\,\% RH, unencapsulated & 300 & 95.5 \\
+    \bottomrule
+  \end{tabular}
+  \tabcap{Efficiency and stability reported in the same study. MPP, maximum power point tracking. n.s., not stated. RH, relative humidity.}
+
+  \vspace{0.1em}
+  \raggedright\footnotesize
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \textbf{Hybrid cells lead in efficiency} by 4--8 points, but MAPbI$_3$ decomposes at 85\,$^\circ$C\cit{Conings 2015} and the best 85\,$^\circ$C result needed a polymer coating\cit{Saliba 2016}.
+    \item \textbf{Inorganic cells survive heat and light without encapsulation}: 87\,\% after 1000 h at 85\,$^\circ$C, 1 sun, humid air\cit{Mali 2021}. Their weak point is the phase change, not decomposition.
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{The phase problem}
   \begin{columns}[c]
     \begin{column}{0.56\textwidth}
@@ -168,8 +251,7 @@
         \item \textbf{Four phases.} On cooling, cubic $\alpha$ $\rightarrow$ tetragonal $\beta$ (533 K) $\rightarrow$ orthorhombic \textbf{$\gamma$} (448 K) by tilting\cit{Marronnier 2018}. All three are black.
         \item \textbf{$\delta$ is the ground state} at room temperature, yellow, with a gap of about 2.8 eV\cit{Sutton 2018}.
         \item \textbf{Slow cooling gives $\delta$.} $\alpha$ is stable only between 599 and 758 K (yellow box), and $\delta$ below 599 K\cit{van Hattem 2023}.
-        \item \textbf{Quenching is easy. Keeping $\gamma$ is the hard part.} Fast cooling keeps $\gamma$, but at room temperature $\gamma$ slowly turns into $\delta$, quickly in humid air\cit{Steele 2019}.
-        \item \alert{Stabilising $\gamma$ means slowing $\gamma\rightarrow\delta$}, not forming $\gamma$.
+        \item \textbf{Quenching is easy. Keeping $\gamma$ is the hard part.} Fast cooling keeps $\gamma$, but $\gamma$ turns into $\delta$ at room temperature. In air (21\,$^\circ$C, 50\,\% RH) more than 90\,\% of unclamped nanoplates were yellow within one month\cit{Le 2023}. Humid air speeds this up\cit{Steele 2019}.
       \end{itemize}
     \end{column}
     \begin{column}{0.42\textwidth}
@@ -183,13 +265,14 @@
 
 \begin{frame}{Strain and the phase: clamping keeps the black phase}
   \centering
-  \includegraphics[width=0.8\linewidth]{clamping_schematic.png}
+  \includegraphics[width=0.95\linewidth]{clamping_schematic.png}
 
   \vspace{0.3em}
   \raggedright\scriptsize
   \begin{itemize}\setlength{\itemsep}{1pt}
     \item \textbf{How the strain forms.} Films annealed at 330\,$^\circ$C on glass or ITO shrink more than the substrate on cooling. The substrate holds them, which leaves about 1\,\% in-plane tension\cit{Steele 2019}.
-    \item \textbf{What it does.} Clamped films stayed black, whereas the same material scraped off the substrate turned yellow below 230\,$^\circ$C\cit{Steele 2019, Steele 2021}. Nanoplates on mica agreed\cit{Le 2023}.
+    \item \textbf{What it does.} Clamped films stayed black at room temperature. Crystals scraped off the substrate turned yellow once below 230\,$^\circ$C during cooling at $-5$\,$^\circ$C/min, within minutes\cit{Steele 2019, Steele 2021}.
+    \item \textbf{How fast without a clamp.} In air (21\,$^\circ$C, 50\,\% RH) more than 90\,\% of nanoplates on SiO$_2$ turned yellow within one month, whereas 48\,\% of the plates clamped on mica stayed black\cit{Le 2023}.
     \item \textbf{Open point.} Whether the clamp makes $\gamma$ the stable phase or only slows its change into $\delta$.
   \end{itemize}
 \end{frame}
@@ -199,8 +282,7 @@
   \begin{itemize}\setlength{\itemsep}{2pt}
     \item \textbf{Tensile strain tends to lower migration barriers.} In CsPbI$_2$Br the barrier fell from 0.67 to 0.55 eV at +1.5\,\% and rose to 0.79 eV at $-1.5$\,\%\cit{Xue 2020}.
     \item \textbf{Compression slows ions (group work).} In Cs$_2$AgInBr$_6$ a compressive biaxial strain of only 0.5\,\% raised the Ag$_i^+$ barrier from 0.15 to 0.24 eV\cit{Xu 2019}.
-    \item \textbf{The response is hop-resolved.} In Pnma CsPbBr$_3$ the diffusivity tensor changed differently along each axis, and not monotonically\cit{Smolders 2024}.
-    \item \textbf{Bulk \cpi\ under strain}\cit{Zhang 2025}. Two migration paths, neutral vacancy by default. HSE06 + SOC (this work) leaves $+1$ as the only stable charge state in the gap.
+    \item \textbf{Every hop must be calculated.} In Pnma CsPbBr$_3$ strain changed the diffusivity by different amounts along $a$, $b$ and $c$ (anisotropic, not monotonic)\cit{Smolders 2024}. The only strain study of \cpi\ used two paths and a neutral vacancy\cit{Zhang 2025}, whereas $V_\mathrm{I}$ is $+1$ (HSE06 + SOC, this work).
   \end{itemize}
   \vspace{0.4em}
   \alert{\textbf{Overall.} Tensile strain may help the phase but speeds up ion migration. No study has put both on one strain scale for \cpi.}
@@ -208,24 +290,16 @@
 
 \begin{frame}{Question 1: does strain change the $\gamma$--$\delta$ balance?}
   \scriptsize
-  \textbf{Question.} How biaxial strain in the (001) plane changes the $\gamma$--$\delta$ energy difference.
-
-  \vspace{0.3em}
-  \textbf{To calculate.}
-  \begin{itemize}
-    \item $\gamma$ at each strain: $a = a_0(1+\varepsilon)$, $b = b_0(1+\varepsilon)$, $c$ from a cubic fit of $E(c)$\cit{Xu 2019}.
-    \item $\delta$ in two limits. \textbf{Coherent}: $\delta$ is strained by the same \% on whichever of its own planes costs least, as if it grew on the same substrate. \textbf{Incoherent}: $\delta$ is fully relaxed, as if it detached. The real film lies between the two.
-    \item Energy difference and strain energy per formula unit,
-    \[ \Delta E_{\gamma\delta}(\varepsilon) = \frac{E_\gamma(\varepsilon)}{N_\gamma} - \frac{E_\delta(\varepsilon)}{N_\delta},\qquad E_s(\varepsilon) = \frac{E(\varepsilon) - E(0)}{N}. \]
-  \end{itemize}
-  \begin{block}{Why biaxial strain in the (001) plane}
-    \scriptsize
-    \begin{itemize}
-      \item \textbf{Biaxial.} A substrate clamps a film in both in-plane directions, and the film normal relaxes\cit{Steele 2019}.
-      \item \textbf{(001).} The $ab$ plane of the Pnma cell, with the long $c$ axis free, as in Zhang \emph{et al.} (2025), who found (001) strain the most favourable for the black phase.
-      \item \textbf{(100).} Films keep the long $b$ and $c$ axes in-plane\cit{Steele 2019}, so (100) was tested too. Neither plane favours $\gamma$ (results section).
-    \end{itemize}
-  \end{block}
+  \textbf{Question.} How biaxial strain changes the $\gamma$--$\delta$ energy difference.
+  \begin{enumerate}\setlength{\itemsep}{1pt}
+    \item \textbf{$\gamma$ at each strain.} A substrate clamps a film in both in-plane directions and the film normal relaxes\cit{Steele 2019}: $a = a_0(1+\varepsilon)$, $b = b_0(1+\varepsilon)$, $c$ from a cubic fit of $E(c)$\cit{Xu 2019}.
+    \item \textbf{$\delta$ in two limits} (figure). \textbf{Incoherent}: $\delta$ detached and fully relaxed, so the strain on $\delta$ is zero and only $\gamma$ pays strain energy. \textbf{Coherent}: $\delta$ strained by the same \% on its cheapest own plane, as if grown on the same substrate. The real film lies between the two.
+    \item \textbf{Energy difference} per formula unit, $\Delta E_{\gamma\delta}(\varepsilon) = E_\gamma(\varepsilon)/N_\gamma - E_\delta(\varepsilon)/N_\delta$.
+    \item \textbf{(001) plane.} The $ab$ plane with the long $c$ axis free, as in Zhang \emph{et al.} (2025), who found (001) strain the most favourable for the black phase.
+    \item \textbf{(100) plane.} Films keep the long $b$ and $c$ axes in-plane\cit{Steele 2019}, so (100) was tested too.
+  \end{enumerate}
+  \centering
+  \includegraphics[width=0.78\linewidth]{delta_strain_limits.png}
 \end{frame}
 
 \begin{frame}{Question 2: formation energy and charge state}
@@ -283,9 +357,56 @@
     Cross-check & Quantum ESPRESSO & Lattice within 0.5\,\%, S1 barrier within 0.02 eV \\
     \bottomrule
   \end{tabular}
+  \tabcap{Computational settings and the reason for each choice}
 
   \vspace{0.2em}
   {\scriptsize Workflow as in the group's earlier work\cit{Xu 2017, Xu 2019}. Sources, top to bottom: VASP\cit{Kresse 1996}, PBEsol\cit{Perdew 2008}, HSE06\cit{Krukau 2006}, strain scan\cit{Xu 2019}, CI-NEB\cit{Henkelman 2000}.}
+\end{frame}
+
+\begin{frame}{Potentials and convergence tests}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \small
+      \textbf{PAW potentials.} Cs\_sv (5s 5p 6s, 9 e), Pb\_d (5d 6s 6p, 14 e), I (5s 5p, 7 e).
+
+      \vspace{0.5em}
+      \textbf{Cutoff.} All values from 350 to 650 eV agreed within 0.08 meV/atom. 500 eV was kept for accurate stress in the cell relaxations.
+
+      \vspace{0.5em}
+      \textbf{$k$-mesh.} 4$\times$4$\times$3 for the 20-atom cell, within 0.22 meV/atom of 6$\times$6$\times$4. The supercell mesh 2$\times$2$\times$2 is equivalent.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{lcc}
+        \toprule
+        $k$-mesh & VASP (meV/atom) & QE (meV/atom) \\
+        \midrule
+        2$\times$2$\times$1 & +45.2 & +45.5 \\
+        3$\times$3$\times$2 & +2.48 & +2.5 \\
+        \textbf{4$\times$4$\times$3} & \textbf{+0.22} & \textbf{+0.23} \\
+        5$\times$5$\times$4 & +0.004 & +0.004 \\
+        \bottomrule
+      \end{tabular}
+
+      \tabcap{Energy above the 6$\times$6$\times$4 result, 20-atom cell}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Structure and the two iodine sites}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{gamma_CsPbI3_lattice_tilted_octahedra.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{iodine_vacancy_sites_apical_vs_equatorial.png}
+    \end{column}
+  \end{columns}
+  \small
+  \textbf{Relaxed lattice:} 8.371 $\times$ 8.950 $\times$ 12.402 \AA\ (Pnma). Zhang \emph{et al.} (2025, PBEsol) reported 8.39, 8.96, 12.37 \AA.
+  \textbf{4c} apical sites sit in the CsI layers, \textbf{8d} equatorial sites in the PbI$_2$ layers.
 \end{frame}
 
 \begin{frame}{What was calculated, and how}
@@ -305,6 +426,7 @@
     & Master equation on the 12-site network, $\nu = 10^{12}$ Hz, 300 K & Diffusion tensor $D_{aa}, D_{bb}, D_{cc}$ \\
     \bottomrule
   \end{tabular}
+  \tabcap{Calculations and outputs for the three questions}
 \end{frame}
 
 \begin{frame}{Formation energy and the charge correction}
@@ -345,53 +467,6 @@
   {\scriptsize VASP prints $-\Delta V_i$ (electron energies), so the code adds $\varphi_\mathrm{PC}$ to the printed values. Checked against the simple-cubic Madelung constant.}
 \end{frame}
 
-\begin{frame}{Potentials and convergence tests}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \small
-      \textbf{PAW potentials.} Cs\_sv (5s 5p 6s, 9 e), Pb\_d (5d 6s 6p, 14 e), I (5s 5p, 7 e).
-
-      \vspace{0.5em}
-      \textbf{Cutoff.} All values from 350 to 650 eV agreed within 0.08 meV/atom. 500 eV was kept for accurate stress in the cell relaxations.
-
-      \vspace{0.5em}
-      \textbf{$k$-mesh.} 4$\times$4$\times$3 for the 20-atom cell, within 0.22 meV/atom of 6$\times$6$\times$4. The supercell mesh 2$\times$2$\times$2 is equivalent.
-    \end{column}
-    \begin{column}{0.52\textwidth}
-      \centering\scriptsize
-      \begin{tabular}{lcc}
-        \toprule
-        $k$-mesh & VASP (meV/atom) & QE (meV/atom) \\
-        \midrule
-        2$\times$2$\times$1 & +45.2 & +45.5 \\
-        3$\times$3$\times$2 & +2.48 & +2.5 \\
-        \textbf{4$\times$4$\times$3} & \textbf{+0.22} & \textbf{+0.23} \\
-        5$\times$5$\times$4 & +0.004 & +0.004 \\
-        \bottomrule
-      \end{tabular}
-
-      \vspace{0.3em}
-      Energy above the 6$\times$6$\times$4 result, 20-atom cell.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Structure and the two iodine sites}
-  \begin{columns}[c]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{gamma_CsPbI3_lattice_tilted_octahedra.png}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{iodine_vacancy_sites_apical_vs_equatorial.png}
-    \end{column}
-  \end{columns}
-  \small
-  \textbf{Relaxed lattice:} 8.371 $\times$ 8.950 $\times$ 12.402 \AA\ (Pnma). Zhang \emph{et al.} (2025, PBEsol) reported 8.39, 8.96, 12.37 \AA.
-  \textbf{4c} apical sites sit in the CsI layers, \textbf{8d} equatorial sites in the PbI$_2$ layers.
-\end{frame}
-
 % =====================================================================
 \section{Results: the unstrained crystal}
 
@@ -405,6 +480,7 @@
     $V_\mathrm{I}^{0}$ & +33.5 meV & $-71$ meV & $\mathbf{-1.4}$ \textbf{meV} \\
     \bottomrule
   \end{tabular}
+  \tabcap{Energy of the vacancy on 8d relative to 4c, with and without SOC}
 
   \vspace{0.6em}
   \raggedright
@@ -430,8 +506,7 @@
         \bottomrule
       \end{tabular}
 
-      \vspace{0.3em}
-      \scriptsize 20-atom unit cell, same PBEsol structure, eigenvalues in eV.
+      \tabcap{Band edges and gap of the 20-atom cell, same PBEsol structure (eV)}
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{itemize}
@@ -457,8 +532,7 @@
   \vspace{0.2em}
   \scriptsize
   \begin{itemize}\setlength{\itemsep}{0pt}
-    \item \textbf{Pristine stability (left).} $\Delta H_f$ = $-4.985$ eV for CsPbI$_3$ against $-3.079$ (CsI) and $-1.827$ eV (PbI$_2$). $\gamma$ is stable against CsI + PbI$_2$ by only 79 meV per formula unit, so the allowed $\Delta\mu$ region is a thin strip.
-    \item \textbf{The strip sets the two lines (right).} I-rich (A, B, with solid I$_2$) gives $\Delta\mu_\mathrm{I} = 0$. I-poor (D, with Pb metal and CsI) gives $\Delta\mu_\mathrm{I} = -0.953$ eV. Every allowed $\mu_\mathrm{I}$ lies between the two lines.
+    \item \textbf{The stability strip (left) sets the two lines (right).} I-rich (A, B, with solid I$_2$) gives $\Delta\mu_\mathrm{I} = 0$. I-poor (D, with Pb metal and CsI) gives $\Delta\mu_\mathrm{I} = -0.953$ eV. Every allowed $\mu_\mathrm{I}$ lies between the two lines.
     \item \textbf{Charge state.} $E_F$ spans the gap. With the HSE06 + SOC edges, $\varepsilon(+/0)$ lies 0.45 eV above the CBM, so \alert{$V_\mathrm{I}$ is $+1$ for every Fermi level in the gap}.
     \item I-rich $E_f(V_\mathrm{I}^+)$ = 0.63 eV at the VBM, with the eFNV correction\cit{Freysoldt 2014, Kumagai 2014}. I-poor $E_f < 0$ below $E_F \approx 0.3$ eV.
   \end{itemize}
@@ -466,17 +540,20 @@
 
 
 \begin{frame}{Ten distinct hops}
-  \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.84\textheight,keepaspectratio]{octahedra_hops.png}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \small
-      \begin{itemize}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{octahedra_hops_wide.png}
+
+  \vspace{0.2em}
+  \raggedright\footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0pt}
         \item \textbf{Six short hops} along octahedral edges (S1--S6).
         \item \textbf{Four long hops} between octahedra (L1--L4).
-        \item From an 8d site 11 hops are available, from a 4c site 12.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0pt}
         \item Transport along $c$ needs 4c--8d hops.
         \item Seven hops computed (S1--S6, L3). L1, L2, L4 are long and change nothing in the tensor.
       \end{itemize}
@@ -488,26 +565,25 @@
   \begin{columns}[c]
     \begin{column}{0.44\textwidth}
       \centering\scriptsize
-      \begin{tabular}{lccc}
+      \begin{tabular}{lcccc}
         \toprule
-        Hop & Ends & Length (\AA) & $E_a$ (eV) \\
+        Hop & Ends & Length (\AA) & $E_a$ (eV) & Arber 2025 \\
         \midrule
-        S2 & 4c--8d & 4.43 & \textbf{0.326} \\
-        S4 & 4c--8d & 4.52 & \textbf{0.326} \\
-        S1 & 8d--8d & 4.40 & 0.345 \\
-        S5 & 4c--8d & 4.56 & 0.348 \\
-        S6 & 8d--8d & 4.60 & 0.434 \\
-        S3 & 4c--8d & 4.46 & 0.462 \\
-        L3 & 4c--4c & 5.32 & 0.777 \\
+        S2 & 4c--8d & 4.43 & \textbf{0.326} & 0.35 \\
+        S4 & 4c--8d & 4.52 & \textbf{0.326} & 0.35 \\
+        S1 & 8d--8d & 4.40 & 0.345 & 0.34 \\
+        S5 & 4c--8d & 4.56 & 0.348 & 0.35 \\
+        S6 & 8d--8d & 4.60 & 0.434 & 0.34 \\
+        S3 & 4c--8d & 4.46 & 0.462 & 0.35 \\
+        L3 & 4c--4c & 5.32 & 0.777 & 0.77 \\
         \bottomrule
       \end{tabular}
+      \tabcap{Barriers of $V_\mathrm{I}^{+}$, this work and one value per path type from Arber \emph{et al.} (2025)}
     \end{column}
     \begin{column}{0.52\textwidth}
       \small
       \begin{itemize}
         \item Four short hops lie within 0.02 eV of each other. One barrier per path type misses this spread.
-        \item Arber \emph{et al.} (2025) gave one barrier per path type, 0.34 (8d--8d), 0.35 (8d--4c) and 0.77 eV (4c--4c).
-        \item QE check of S1 gave 0.361 eV.
         \item S6 and S1 are both 8d--8d, but differ by 0.09 eV.
       \end{itemize}
     \end{column}
@@ -523,41 +599,26 @@
 
 \begin{frame}{Diffusivity tensor of $V_\mathrm{I}^{+}$}
   \small
-  \textbf{Method.} Master equation on the full hop network of the unit cell (12 iodine sites), as Smolders \emph{et al.} (2024); prefactor $10^{12}$ Hz for every hop.
+  \textbf{Method.} Master equation on the full hop network of the unit cell (12 iodine sites), as Smolders \emph{et al.} (2024), prefactor $10^{12}$ Hz for every hop.
 
-  \vspace{0.3em}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \centering\scriptsize
-      \begin{tabular}{lcc}
-        \toprule
-        Axis & $D_v$ at 300 K (cm$^2$/s) & Effective $E_a$ \\
-        \midrule
-        $a$ & $3.1\times10^{-9}$ & 0.345 eV \\
-        $b$ & $2.6\times10^{-9}$ & 0.332 eV \\
-        $c$ & $4.1\times10^{-9}$ & 0.338 eV \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering\scriptsize
-      \begin{tabular}{lccc}
-        \toprule
-        Hop removed & $D_{aa}$ & $D_{bb}$ & $D_{cc}$ \\
-        \midrule
-        S1 & $\times$0.40 & $\times$0.92 & $\times$0.76 \\
-        S2 & $\times$0.99 & $\times$\textbf{0.04} & $\times$0.72 \\
-        S4 & $\times$0.63 & $\times$0.35 & $\times$0.72 \\
-        S5 & $\times$0.61 & $\times$0.91 & $\times$0.52 \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
+  \vspace{0.5em}
+  \centering\footnotesize
+  \begin{tabular}{lcc}
+    \toprule
+    Axis & $D_v$ at 300 K (cm$^2$/s) & Effective $E_a$ \\
+    \midrule
+    $a$ & $3.1\times10^{-9}$ & 0.345 eV \\
+    $b$ & $2.6\times10^{-9}$ & 0.332 eV \\
+    $c$ & $4.1\times10^{-9}$ & 0.338 eV \\
+    \bottomrule
+  \end{tabular}
+  \tabcap{Vacancy diffusivity and effective activation energy along each axis}
 
   \vspace{0.4em}
+  \raggedright\small
   \begin{itemize}
-    \item \textbf{Nearly isotropic.} Shifting the four fast barriers by $\pm$0.02 eV changes $D_{cc}/D_{aa}$ from 0.5 to 3.0, so the axis order is not resolved.
-    \item \textbf{Robust:} each axis runs on a different hop ($b$ almost only on S2). Strain that shifts S1 and S2 differently changes the anisotropy.
+    \item \textbf{Nearly isotropic.} The three components differ by less than a factor of two.
+    \item Shifting the four fast barriers by $\pm$0.02 eV changes $D_{cc}/D_{aa}$ from 0.5 to 3.0, so the order of the axes is not resolved. Strain differences are more reliable than the absolute values.
   \end{itemize}
 \end{frame}
 
@@ -583,13 +644,13 @@
         +1.0\,\% & 12.314 & 3.2 \\
         \bottomrule
       \end{tabular}
+      \tabcap{Fitted $c$ and strain energy of $\gamma$ under (001) strain}
 
       \vspace{0.4em}
       \footnotesize
       \begin{itemize}
         \item \textbf{Why $E(c)$.} The substrate fixes $a$ and $b$, and $c$ must relax. VASP cannot relax one axis alone, so $c$ is scanned and the minimum of $E(c)$ gives $c(\varepsilon)$ and the strain energy (method of Xu \emph{et al.} (2019)).
         \item $c$ follows $\varepsilon$ with $\Delta c/c \approx -0.6\,\varepsilon$. Compression costs more than tension.
-        \item \textbf{Internal energy only: strain raises the energy of $\gamma$} by 3--5 meV/f.u.\ at $\pm$1\,\%, so strain makes $\gamma$ less stable.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -608,8 +669,7 @@
         \item \textbf{Coherent} ($\delta$ strained too, most stable plane): 80.7, 79.3, \textbf{78.8}, 78.9, 79.8 meV/f.u.\ at $-1$ to +1\,\%.
         \item \textbf{Incoherent} ($\delta$ relaxed): 83.5, 80.1, \textbf{78.8}, 79.4, 82.0 meV/f.u.
         \item \alert{Internal energy only: strain makes $\gamma$ less stable.} The gap is smallest at $\varepsilon = 0$ and grows in both limits.
-        \item \textbf{(100) plane:} 77.9 and 79.3 meV/f.u.\ (coherent), 80.8 and 81.5 (incoherent) at $-1$ and $+1$\,\%. The largest gain for $\gamma$ is 0.8 meV, 1\,\% of the gap.
-        \item Next slide adds the vibrational entropy.
+        \item \textbf{Why (001) is shown.} It gives the largest change of the gap. The (100) plane of real films changes the gap by at most 1 meV (77.9--81.5 meV/f.u.), so (001) bounds the effect.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -632,6 +692,7 @@
         $\gamma$ below $\delta$ above & 613 K & 403 K & 437 K \\
         \bottomrule
       \end{tabular}
+      \tabcap{$\gamma$--$\delta$ free-energy difference and the temperature above which $\gamma$ is lower}
 
       \vspace{0.4em}
       \raggedright\scriptsize
@@ -663,16 +724,16 @@
         \bottomrule
       \end{tabular}
 
-      \vspace{0.2em}
-      {\tiny I-rich, $E_F$ at each strained VBM, lower site, eFNV included.}
+      \tabcap{Formation energy of $V_\mathrm{I}^{+}$ (I-rich, $E_F$ at each strained VBM, lower site, eFNV)}
 
       \vspace{0.4em}
-      \raggedright\footnotesize
+      \raggedright\scriptsize
       \begin{itemize}\setlength{\itemsep}{1pt}
         \item \textbf{Tension makes vacancies easier} on both planes: $-0.038$ eV per \% on (001), $-0.027$ on (100). At 300 K this means about $6\times$ and $4\times$ more vacancies at +1\,\%.
         \item \textbf{Compression} raises $E_f$ by 0.02--0.03 eV.
         \item The valence-band top moves faster than the raw defect energy, so the band edge sets the trend.
         \item \textbf{Preferred site flips} under (100) strain: 4c at $-1$\,\%, 8d at +1\,\%.
+        \item \textbf{Transition level.} The neutral vacancy holds its electron in the conduction band (shallow donor), so $\varepsilon(+/0)$ follows the CBM and stays above it (0.45 eV at 0\,\%). The gap changes by at most 0.03 eV at $\pm1$\,\%, so $V_\mathrm{I}$ stays $+1$ at every strain.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -690,22 +751,23 @@
       \centering\scriptsize
       \begin{tabular}{lcccc}
         \toprule
-        Barrier (eV) & S2 & S4 & S1 & S5 \\
+        & S2 & S4 & S1 & S5 \\
         \midrule
-        0 & 0.326 & 0.325 & 0.345 & 0.348 \\
-        (001) $-1$\,\% & 0.332 & 0.332 & 0.349 & 0.367 \\
-        (001) $+1$\,\% & 0.316 & 0.308 & 0.330 & 0.329 \\
-        (100) $-1$\,\% & 0.322 & \textbf{0.303} & \textbf{0.363} & 0.340 \\
-        (100) $+1$\,\% & \multicolumn{4}{c}{\run} \\
+        0\,\% (eV) & 0.326 & 0.325 & 0.345 & 0.348 \\
+        \midrule
+        (001) $-1$\,\% & \up{+6} & \up{+7} & \up{+4} & \up{+19} \\
+        (001) $+1$\,\% & \dn{$-10$} & \dn{$-17$} & \dn{$-15$} & \dn{$-19$} \\
+        (100) $-1$\,\% & \dn{$-4$} & \dn{$-22$} & \up{+18} & \dn{$-8$} \\
+        (100) $+1$\,\% & \run & \up{+27} & \dn{$-21$} & \run \\
         \bottomrule
       \end{tabular}
+      \tabcap{Barrier change from 0\,\% in meV, red rising and blue falling}
 
       \vspace{0.4em}
       \raggedright\footnotesize
       \begin{itemize}\setlength{\itemsep}{1pt}
         \item \textbf{(001):} tension lowers all four barriers by 0.008--0.019 eV per \%.
-        \item \textbf{(100) compression is mixed:} S1 rises, S4 and S5 fall. The hops respond to the plane, not only to the sign.
-        \item \textbf{Convergence:} S2 rerun at 0.01 eV/\AA\ lowers each barrier by 9--13 meV, whereas the change from $-1$ to $+1$\,\% stays at $-0.018$ eV (was $-0.016$).
+        \item \textbf{(100) strain reshuffles the hops:} S1 and S4 move in opposite directions, and the sign flips between $-1$ and $+1$\,\%.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -718,11 +780,12 @@
     300 K ($10^{-9}$ cm$^2$/s) & $D_{aa}$ & $D_{bb}$ & $D_{cc}$ & $D_{bb}/D_{aa}$ \\
     \midrule
     0 & 3.07 & 2.59 & 4.07 & 0.84 \\
-    (001) $-1$\,\% & 2.33 & 2.05 & 2.84 & 0.88 \\
-    (001) $+1$\,\% & \textbf{6.36} & \textbf{4.60} & \textbf{8.03} & 0.72 \\
-    (100) $-1$\,\% & 2.46 & \textbf{3.11} & 4.34 & \textbf{1.26} \\
+    (001) $-1$\,\% & \dn{2.33} & \dn{2.05} & \dn{2.84} & \up{0.88} \\
+    (001) $+1$\,\% & \up{6.36} & \up{4.60} & \up{8.03} & \dn{0.72} \\
+    (100) $-1$\,\% & \dn{2.46} & \up{3.11} & \up{4.34} & \up{1.26} \\
     \bottomrule
   \end{tabular}
+  \tabcap{Vacancy diffusivity at 300 K, red above and blue below the 0\,\% value}
 
   \vspace{0.6em}
   \raggedright\small
@@ -753,17 +816,31 @@
     Checks & Tight-force NEB; dielectric tensor (DFPT) & \done \\
     \bottomrule
   \end{tabular}
+  \tabcap{State of each calculation}
 \end{frame}
 
 \begin{frame}{Points for discussion}
   \small
   \begin{enumerate}
     \item \textbf{Kinetic trap.} Bulk strain does not favour $\gamma$. The running $\delta$-on-clamp calculation tests whether $\gamma\rightarrow\delta$ stays downhill inside a clamped film.
-    \item \textbf{Contrast with Steele \emph{et al.} (2019).} Their $\delta$ was forced onto the $\gamma$ film, ours onto its own lattice. The two answer different questions and agree.
+    \item \textbf{Contrast with Steele \emph{et al.} (2019).} Their $\delta$ was forced onto the $\gamma$ film lattice (strain of several \%), ours onto its own lattice ($\pm1$\,\%). Next slide.
     \item \textbf{Soft modes.} The phonon strain effect sits in modes below 0.6 THz. A 2$\times$2$\times$2 $\gamma$ check is possible but not needed for the sign.
     \item \textbf{Prefactors.} Kept at $10^{12}$ Hz (Smolders \emph{et al.} (2024): 1.1--1.2 THz).
     \item \textbf{Fermi level.} A self-consistent $E_F$ needs acceptors ($V_\mathrm{Pb}$, $V_\mathrm{Cs}$), outside the present scope.
   \end{enumerate}
+\end{frame}
+
+\begin{frame}{Three ways to strain $\delta$}
+  \centering
+  \includegraphics[width=0.95\linewidth]{delta_strain_limits.png}
+
+  \vspace{0.3em}
+  \raggedright\footnotesize
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \textbf{Incoherent and coherent (this work).} $\delta$ keeps its own lattice, so it pays little or no strain. The question answered is whether strain changes the bulk $\gamma$--$\delta$ balance. It does not.
+    \item \textbf{Forced onto $\gamma$ (Steele 2019).} A $\delta$ nucleus inside a clamped film must match the $\gamma$ lattice, which costs several \% of strain. The question answered is how hard it is to start $\delta$ inside the clamp.
+    \item \textbf{Both agree.} $\delta$ stays lower in bulk, but forming it inside the clamp costs extra. The running $\delta$-on-clamp calculation gives this cost in our setup.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Key findings}
@@ -807,6 +884,13 @@
     \item[] \RV
     \item[] \RW
     \item[] \RX
+    \item[] \RAA
+    \item[] \RAB
+    \item[] \RAC
+    \item[] \RAD
+    \item[] \RAE
+    \item[] \RAF
+    \item[] \RAG
   \end{itemize}
 \end{frame}
 
