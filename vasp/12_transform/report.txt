@@ -1,0 +1,10 @@
+gamma -> delta transformation path (step 12), built 4 Dec 2026
+Mapping: tools/transform_map.py (lattice correspondence over HNF supercells up to 4 cells, unimodular
+bases with entries -2..2, atom matching by the Hungarian algorithm with translation refinement).
+Best: 40-atom cell, gamma 1x2x1 (a, 2b, c) -> delta 2x1x1 (2a, b, c) in the orientation
+a 8.37 -> 9.52 A (+13.7 %), c 12.40 -> 10.42 A (-16.0 %), 2b 17.90 -> 17.66 A (-1.3 %); cells stay orthorhombic.
+Atomic displacement along the path: rms 2.40 A, max 4.65 A (corner-sharing -> edge-sharing).
+Images: cell interpolated linearly in the stretch (rotation removed), atoms by a periodic IDPP
+(tools/transform_idpp.py, fixed image cells): closest pair 3.17, 3.03, 2.92, 2.84, 2.79, 2.82, 2.86, 2.94, 3.00, 3.08 A.
+probe/: single points of the 10 images (ENCUT 500, k 4x3x2), chains_transform_probe.txt.
+Sanity check: E(09) - E(00) should be about -8 x 0.079 = -0.63 eV (delta below gamma).

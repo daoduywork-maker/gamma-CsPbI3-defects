@@ -1,0 +1,5 @@
++-2 % strain scans; gamma /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/01_unitcell/relax/CONTCAR, delta /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/05_reference_phases/delta_CsPbI3/CONTCAR
+
+eps -2.0%: centres (%) g001 +1.2, g100 +3.4, ab +1.8, ac +2.6, bc +2.0; window +-2 % in 0.5 % steps
+eps +2.0%: centres (%) g001 -1.2, g100 -3.3, ab -1.6, ac -2.2, bc -1.5; window +-2 % in 0.5 % steps
+90 runs, chains [23, 23, 22, 22] -> vasp/chains_eps2.txt

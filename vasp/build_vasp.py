@@ -28,6 +28,8 @@ Subcommands (run from the project root; the cluster has no Python):
              python3 vasp/build_vasp.py strain_super
   delta_clamp  step 11: delta forced onto a gamma film clamped at +1%, three orientations
              python3 vasp/build_vasp.py delta_clamp
+  strain2      step 6: +-2 % scans of gamma (001), gamma (100) and delta (ab, ac, bc)
+             python3 vasp/build_vasp.py strain2
   strain_delta step 6: delta cells, same strains on each of its three planes, E(x) scans
              python3 vasp/build_vasp.py strain_delta
   slabvac    step 7 test: 2x2 copy of a relaxed slab with +1 vacancies at its centre
@@ -635,6 +637,65 @@ def cmd_delta_clamp(a):
     print("\n".join(rows)); print("chains: %s runs, %s" % (len(dirs), [len(c) for c in ch]))
 
 
+# +-2 % extension (step 6, Dec 2026): scan windows centred on the free-axis shift extrapolated
+# linearly from the +-1 % fits, +-2 % around that centre in 0.5 % steps (9 points).
+EPS2 = (-2.0, 2.0)
+SHIFT1 = {"g001": {-1.0: 0.622, 1.0: -0.593},          # gamma c (%) at +-1 %, 06_strain/unit/fit.txt
+          "g100": {-1.0: 1.710, 1.0: -1.669},          # gamma a (%) at +-1 %, P100_DA
+          "ab": {-1.0: 0.92, 1.0: -0.78}, "ac": {-1.0: 1.30, 1.0: -1.10}, "bc": {-1.0: 0.99, 1.0: -0.75}}  # delta free axis
+WIN2 = tuple(x / 2 for x in range(-4, 5))
+
+
+def cmd_strain2(a):
+    """gamma (001), gamma (100) and delta (ab, ac, bc) cells at +-2 % strain, free axis scanned
+    around the extrapolated minimum. Folders: 06_strain/unit/eps+-2.0/c<dc>, 06_strain/p100/unit/
+    eps+-2.0/a<da>, 06_strain/delta/<plane>/eps+-2.0/x<dx> (dc, da, dx in % of the unstrained
+    length). Chains file vasp/chains_eps2.txt (4 chains); report 06_strain/report_eps2.txt."""
+    unit = sort_atoms(read(a.unit, format="vasp"))
+    G0 = unit.cell.lengths()
+    dcell = sort_atoms(read(a.cell, format="vasp"))
+    D0 = dcell.cell.lengths()
+    with open(os.path.join(os.path.dirname(a.cell), "KPOINTS")) as f:
+        kd = tuple(int(x) for x in f.read().split("\n")[3].split())
+    rows, dirs = ["+-2 %% strain scans; gamma %s, delta %s" % (a.unit, a.cell), ""], []
+
+    def put(at, d, k, title, label):
+        os.makedirs(d, exist_ok=True)
+        write_poscar(os.path.join(d, "POSCAR"), at, label)
+        write_kpoints(os.path.join(d, "KPOINTS"), k)
+        incar(os.path.join(d, "INCAR"), title, base_tags(".FALSE.") + [
+              "Relaxation: atoms only, cell fixed (free-axis scan)",
+              ("IBRION", 2, "conjugate gradient"), ("ISIF", 2, "fixed cell"),
+              ("NSW", 100, ""), ("EDIFFG", EDIFFG, "eV/A")] + para_tags(10, 4))
+        dirs.append(os.path.relpath(d, HERE))
+
+    for e in EPS2:
+        ctr = {k: round(2 * v[e / 2], 1) for k, v in SHIFT1.items()}
+        for w in WIN2:
+            dc = round(ctr["g001"] + w, 2)
+            at = unit.copy(); at.set_cell(np.diag([G0[0] * (1 + e / 100), G0[1] * (1 + e / 100), G0[2] * (1 + dc / 100)]), scale_atoms=True)
+            put(at, os.path.join(HERE, "06_strain", "unit", "eps%+.1f" % e, "c%+.2f" % dc), K_UNIT,
+                "gamma unit cell, (001) strain %+.1f%%, c %+.2f%%" % (e, dc), "strained unit cell")
+            da = round(ctr["g100"] + w, 2)
+            at = unit.copy(); at.set_cell(np.diag([G0[0] * (1 + da / 100), G0[1] * (1 + e / 100), G0[2] * (1 + e / 100)]), scale_atoms=True)
+            put(at, os.path.join(HERE, "06_strain", "p100", "unit", "eps%+.1f" % e, "a%+.2f" % da), K_UNIT,
+                "gamma unit cell, (100) strain %+.1f%%, a %+.2f%%" % (e, da), "gamma unit cell, (100) strain")
+            for plane, free in DELTA_PLANES.items():
+                dx = round(ctr[plane] + w, 2)
+                L = [l * (1 + e / 100) for l in D0]; L[free] = D0[free] * (1 + dx / 100)
+                at = dcell.copy(); at.set_cell(np.diag(L), scale_atoms=True)
+                put(at, os.path.join(HERE, "06_strain", "delta", plane, "eps%+.1f" % e, "x%+.2f" % dx), kd,
+                    "delta-CsPbI3, %s strain %+.1f%%, free axis %+.2f%%" % (plane, e, dx), "strained delta cell")
+        rows.append("eps %+.1f%%: centres (%%) %s; window +-2 %% in 0.5 %% steps" % (e, ", ".join("%s %+.1f" % kv for kv in ctr.items())))
+    ch = [dirs[i::4] for i in range(4)]
+    with open(os.path.join(HERE, "chains_eps2.txt"), "w") as f:
+        f.write("\n".join(" ".join(c) for c in ch) + "\n")
+    rows.append("%d runs, chains %s -> vasp/chains_eps2.txt" % (len(dirs), [len(c) for c in ch]))
+    with open(os.path.join(HERE, "06_strain", "report_eps2.txt"), "w") as f:
+        f.write("\n".join(rows) + "\n")
+    print("\n".join(rows))
+
+
 STRAIN_FIT = os.path.join(HERE, "06_strain", "unit", "fit.txt")
 
 
@@ -884,6 +945,10 @@ def main():
     p = sub.add_parser("delta_clamp")
     p.add_argument("--cell", default="vasp/05_reference_phases/delta_CsPbI3/CONTCAR", help="relaxed delta cell")
     p.set_defaults(func=cmd_delta_clamp)
+    p = sub.add_parser("strain2")
+    p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
+    p.add_argument("--cell", default=os.path.join(HERE, "05_reference_phases", "delta_CsPbI3", "CONTCAR"))
+    p.set_defaults(func=cmd_strain2)
     p = sub.add_parser("strain100")
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")
