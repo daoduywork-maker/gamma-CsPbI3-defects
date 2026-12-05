@@ -1,0 +1,8 @@
+(100) strained supercells; a factor = (1+da*(eps))/(1+da*(0)), da*(0) = +0.065%
+
+eps -2.0%  pristine               cell 17.2847 17.5414 24.3080 A
+eps -2.0%  q+1/vac_I_apical       cell 17.2847 17.5414 24.3080 A
+eps -2.0%  q+1/vac_I_equatorial   cell 17.2847 17.5414 24.3080 A
+eps +2.0%  pristine               cell 16.2140 18.2574 25.3001 A
+eps +2.0%  q+1/vac_I_apical       cell 16.2140 18.2574 25.3001 A
+eps +2.0%  q+1/vac_I_equatorial   cell 16.2140 18.2574 25.3001 A

@@ -841,7 +841,7 @@ def cmd_strain_super(a):
             open(os.path.join(d, "INCAR"), "w").write("%s, biaxial strain %+.1f%%\n%s" % (first, e, rest))
             n = len(at)
             rows.append("eps %+.1f%%  %-22s %3d atoms  cell %.4f %.4f %.4f A" % (e, name, n, *at.cell.lengths()))
-    rep = os.path.join(HERE, "06_strain", "super", "report.txt")
+    rep = os.path.join(HERE, "06_strain", "super", "report.txt" if not a.eps else "report_eps%s.txt" % "_".join("%+.1f" % e for e in a.eps))
     open(rep, "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
 
@@ -987,7 +987,7 @@ def cmd_phonrelax(a):
 
 
 
-P100_DA = {-1.0: 1.710, 0.0: 0.065, 1.0: -1.669}   # % fitted a-minimum of the (100) E(a) scans (25 Nov)
+P100_DA = {-2.0: 3.315, -1.0: 1.710, 0.0: 0.065, 1.0: -1.669, 2.0: -3.085}   # % fitted a-minimum of the (100) E(a) scans (25 Nov)
 
 
 def cmd_strain_super100(a):
@@ -998,7 +998,7 @@ def cmd_strain_super100(a):
            "q+1/vac_I_apical": "03_vacancies/q+1/vac_I_apical/CONTCAR",
            "q+1/vac_I_equatorial": "03_vacancies/q+1/vac_I_equatorial/CONTCAR"}
     rows = ["(100) strained supercells; a factor = (1+da*(eps))/(1+da*(0)), da*(0) = %+.3f%%" % P100_DA[0.0], ""]
-    for e in (-1.0, 1.0):
+    for e in (a.eps or (-1.0, 1.0)):
         fa = (1 + P100_DA[e] / 100) / (1 + P100_DA[0.0] / 100)
         for name, rel in src.items():
             at = read(os.path.join(HERE, rel), format="vasp")
@@ -1012,7 +1012,8 @@ def cmd_strain_super100(a):
             first, rest = open(os.path.join(sd, "INCAR")).read().split("\n", 1)
             open(os.path.join(d, "INCAR"), "w").write("%s, (100) biaxial strain %+.1f%%\n%s" % (first, e, rest))
             rows.append("eps %+.1f%%  %-22s cell %.4f %.4f %.4f A" % (e, name, *at.cell.lengths()))
-    open(os.path.join(HERE, "06_strain", "p100", "super", "report.txt"), "w").write("\n".join(rows) + "\n")
+    rname = "report.txt" if not a.eps else "report_eps%s.txt" % "_".join("%+.1f" % e for e in a.eps)
+    open(os.path.join(HERE, "06_strain", "p100", "super", rname), "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
 
 def main():
@@ -1061,7 +1062,9 @@ def main():
         p.set_defaults(func=fn)
     sub.add_parser("locpot").set_defaults(func=cmd_locpot)
     sub.add_parser("nebtight").set_defaults(func=cmd_nebtight)
-    sub.add_parser("strain_super100").set_defaults(func=cmd_strain_super100)
+    p = sub.add_parser("strain_super100")
+    p.add_argument("--eps", type=float, nargs="+")
+    p.set_defaults(func=cmd_strain_super100)
     p = sub.add_parser("strain_super")
     p.add_argument("--eps", type=float, nargs="+")
     a = ap.parse_args()

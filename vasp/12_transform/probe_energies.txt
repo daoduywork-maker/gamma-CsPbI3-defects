@@ -1,0 +1,10 @@
+12_transform/probe/00 -121.58088945 0
+12_transform/probe/01 -120.37128242 0
+12_transform/probe/02 -117.39308044 0
+12_transform/probe/03 -113.51170838 0
+12_transform/probe/04 -110.11865647 0
+12_transform/probe/05 -110.05366938 0
+12_transform/probe/06 -114.16571353 0
+12_transform/probe/07 -118.02424248 0
+12_transform/probe/08 -120.92427596 0
+12_transform/probe/09 -122.21139512 0

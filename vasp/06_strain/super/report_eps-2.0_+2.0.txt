@@ -1,0 +1,8 @@
+Strained supercells; c factor = (1+dc*(eps))/(1+dc*(0)), dc*(0) = -0.115%
+
+eps -2.0%  pristine               160 atoms  cell 16.4061 17.5414 25.1095 A
+eps -2.0%  q+1/vac_I_apical       159 atoms  cell 16.4061 17.5414 25.1095 A
+eps -2.0%  q+1/vac_I_equatorial   159 atoms  cell 16.4061 17.5414 25.1095 A
+eps +2.0%  pristine               160 atoms  cell 17.0758 18.2574 24.5210 A
+eps +2.0%  q+1/vac_I_apical       159 atoms  cell 17.0758 18.2574 24.5210 A
+eps +2.0%  q+1/vac_I_equatorial   159 atoms  cell 17.0758 18.2574 24.5210 A
