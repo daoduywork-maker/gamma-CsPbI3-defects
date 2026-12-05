@@ -715,6 +715,32 @@ def ml_tags(T0, T1, nsw, isif):
     return t
 
 
+def gamma_delta_interface(g, d, gap_scan=np.arange(0.0, 2.51, 0.25), ngrid=12):
+    """Periodic gamma | delta bilayer with two interfaces, orientation O3 of the clamp test:
+    interface plane = gamma bc; delta c || gamma b (2 b_g vs c_d), 5 a_d || 2 c_g, delta b along
+    the normal. In-plane lattice = unstrained gamma (delta takes the misfit).
+    gamma block 1x2x2 (80 atoms), delta block 5x1x1 (100 atoms); the gap and the in-plane shift of
+    the delta block are chosen to maximise the closest interatomic distance."""
+    from ase import Atoms
+    ag, bg, cg = g.cell.lengths(); ad, bd, cd = d.cell.lengths()
+    G = g.repeat((1, 2, 2)); D = d.repeat((5, 1, 1))
+    fD = D.get_scaled_positions()
+    Ly, Lz = 2 * bg, 2 * cg
+    best = None
+    for gap in gap_scan:
+        Lx = ag + bd + 2 * gap
+        for sy in np.arange(ngrid) / ngrid:
+            for sz in np.arange(ngrid) / ngrid:
+                pos_d = np.c_[ag + gap + fD[:, 1] * bd, ((fD[:, 2] + sy) % 1) * Ly, ((fD[:, 0] + sz) % 1) * Lz]
+                at = Atoms(list(G.get_chemical_symbols()) + list(D.get_chemical_symbols()),
+                           positions=np.r_[G.positions, pos_d], cell=np.diag([Lx, Ly, Lz]), pbc=True)
+                dm = at.get_all_distances(mic=True); np.fill_diagonal(dm, 99)
+                if best is None or dm.min() > best[0]:
+                    best = (dm.min(), gap, sy, sz, at)
+    m, gap, sy, sz, at = best
+    return sort_atoms(at), dict(dmin=m, gap=gap, sy=sy, sz=sz, strain_c=100 * (Ly / cd - 1), strain_a=100 * (Lz / (5 * ad) - 1))
+
+
 def cmd_mlff(a):
     """Inputs for the on-the-fly MLFF training (step 13): probe + 6 stages.
     Folders vasp/13_mlff/{probe, s1_gamma, s2_delta, s3_vac, s4_strain_m2, s4_strain_p2, s5_path03..06, s6_gamma_hot}."""
@@ -742,6 +768,13 @@ def cmd_mlff(a):
         at = sort_atoms(read(os.path.join(HERE, "12_transform", "path", "%02d.vasp" % k), format="vasp"))
         jobs.append(("s5_path%02d" % k, at, K40, 300, 300, 500, 2, 0))
     jobs.append(("s6_gamma_hot", g80, K80g, 500, 700, 2000, 3, 0))
+    # gamma | delta interfaces (the boundary of a delta nucleus), with and without V_I+ at the boundary
+    gi, info = gamma_delta_interface(g, d)
+    xg = g.cell.lengths()[0]
+    iI = [i for i, s_ in enumerate(gi.get_chemical_symbols()) if s_ == "I"]
+    giv = gi.copy(); del giv[min(iI, key=lambda i: abs(gi.positions[i, 0] - xg))]
+    jobs.append(("s7_iface", gi, (2, 2, 2), 300, 500, 1500, 3, 0))
+    jobs.append(("s7_iface_vac", giv, (2, 2, 2), 300, 500, 1500, 3, 1))
     rows, order = ["MLFF training inputs (VASP 6.4.3, on the fly), %s" % out, ""], []
     for name, at, k, T0, T1, nsw, isif, q in jobs:
         dd = os.path.join(out, name); os.makedirs(dd, exist_ok=True)
@@ -754,6 +787,8 @@ def cmd_mlff(a):
         rows.append("%-14s %3d atoms  k %s  %3d-%3d K  %5d steps x 2 fs  ISIF %d%s" % (name, len(at), "x".join(map(str, k)), T0, T1, nsw, isif, "  NELECT %d" % nelect(at, q) if q else ""))
         if name != "probe":
             order.append(os.path.relpath(dd, HERE))
+    rows += ["", "s7 interface: gamma bc plane, delta in-plane strain c %+.1f %%, 5a %+.1f %%; gap %+.2f A, shift (%.3f, %.3f); closest pair %.2f A"
+             % (info["strain_c"], info["strain_a"], info["gap"], info["sy"], info["sz"], info["dmin"])]
     open(os.path.join(out, "stages.txt"), "w").write(" ".join(order) + "\n")
     open(os.path.join(out, "report.txt"), "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
