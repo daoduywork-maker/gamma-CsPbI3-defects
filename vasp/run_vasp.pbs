@@ -3,6 +3,8 @@
 #
 # Submit from the folder that holds INCAR, POSCAR, KPOINTS and POTCAR:
 #     qsub -N name ~/cspbi3/vasp/run_vasp.pbs
+# MLFF training stages, each continuing the force field of the previous one (step 13):
+#     qsub -N mlff -v VASP_MODULE=vasp/vasp643,CARRY_ML=1,DIRS="$(cat 13_mlff/stages.txt)" ~/cspbi3/vasp/run_vasp.pbs
 # Several folders one after the other in one job (e.g. the convergence tests):
 #     qsub -N conv -l nodes=1:ppn=40 -v DIRS="encut_400 encut_500 k443" ~/cspbi3/vasp/run_vasp.pbs
 # Variable-cell relaxation, restarted once from CONTCAR (removes the Pulay-stress error):
@@ -91,6 +93,8 @@ log_run() {   # $1 folder (absolute)  $2 program  $3 nodes  $4 cores  $5 start e
 for d in $DIRS; do
   cd "$PBS_O_WORKDIR/$d" || { echo "no folder $d"; continue; }
   [ -f POTCAR ] || { echo "$d: POTCAR missing (run make_potcar.sh)"; continue; }
+  # MLFF training in stages (CARRY_ML=1): start from the force field of the previous folder
+  if [ "${CARRY_ML:-0}" = 1 ] && [ -n "$PREV" ] && [ -s "$PREV/ML_ABN" ]; then cp "$PREV/ML_ABN" ML_AB; echo "$d: ML_AB from $PREV"; fi
   for s in $(seq 1 "$STAGES"); do
     [ -f "$PBS_O_WORKDIR/STOPPED_SWAP" ] && break 2
     echo "---- $d, stage $s: $(date)"
@@ -104,6 +108,7 @@ for d in $DIRS; do
     grep -E "reached required accuracy|free  energy   TOTEN" OUTCAR | tail -2
     grep "Maximum memory used" OUTCAR
   done
+  PREV="$PWD"
 done
 
 kill "$WATCH" 2>/dev/null

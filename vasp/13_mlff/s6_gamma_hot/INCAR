@@ -1,0 +1,38 @@
+SYSTEM = MLFF training s6_gamma_hot, 80 atoms, 500-700 K, 2000 steps
+
+# Electronic structure (same physics as the QE runs)
+GGA      = PS              ! PBEsol
+PREC     = Accurate      
+ENCUT    = 500             ! eV; PAW Cs_sv, Pb_d, I
+LASPH    = .TRUE.          ! non-spherical terms inside the PAW spheres
+LREAL    = .FALSE.         ! Auto for the 159/160-atom cells, .FALSE. for small cells
+ALGO     = Normal        
+NELM     = 200           
+EDIFF    = 1E-6            ! eV
+ISMEAR   = 0               ! Gaussian
+SIGMA    = 0.01            ! eV; insulator (QE: fixed occupations)
+
+# Output
+LWAVE    = .FALSE.       
+LCHARG   = .FALSE.       
+
+# Molecular dynamics (Langevin thermostat, NpT)
+IBRION   = 0               ! MD
+MDALGO   = 3               ! Langevin
+ISYM     = 0               ! required for MD
+POTIM    = 2.0             ! fs
+TEBEG    = 500             ! K
+TEEND    = 700             ! K
+NSW      = 2000          
+ISIF     = 3               ! 3: cell fluctuates (NpT), 2: cell fixed
+LANGEVIN_GAMMA = 10 10 10        ! 1/ps, Cs Pb I
+LANGEVIN_GAMMA_L = 10              ! 1/ps, lattice
+PMASS    = 100             ! amu, lattice mass
+
+# Machine-learned force field
+ML_LMLFF = .TRUE.        
+ML_MODE  = train           ! on the fly: DFT only when the error estimate is large
+
+# Parallelisation (40 cores per std40 node)
+NCORE    = 10            
+KPAR     = 2               ! k-point groups, more of them is faster but uses more memory

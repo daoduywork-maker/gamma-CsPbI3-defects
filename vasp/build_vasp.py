@@ -28,6 +28,8 @@ Subcommands (run from the project root; the cluster has no Python):
              python3 vasp/build_vasp.py strain_super
   delta_clamp  step 11: delta forced onto a gamma film clamped at +1%, three orientations
              python3 vasp/build_vasp.py delta_clamp
+  mlff         step 13: on-the-fly MLFF training inputs (probe + stages)
+             python3 vasp/build_vasp.py mlff
   strain2      step 6: +-2 % scans of gamma (001), gamma (100) and delta (ab, ac, bc)
              python3 vasp/build_vasp.py strain2
   strain_delta step 6: delta cells, same strains on each of its three planes, E(x) scans
@@ -696,6 +698,67 @@ def cmd_strain2(a):
     print("\n".join(rows))
 
 
+# ------------------------------------------------------------- step 13 -----
+# VASP machine-learned force field (on-the-fly training, VASP 6.4.3). Stages run one after the
+# other in ONE job; run_vasp.pbs with CARRY_ML=1 copies ML_ABN of a stage into ML_AB of the next,
+# so all stages train one force field. Same electronic settings as every DFT run (PBEsol, 500 eV).
+def ml_tags(T0, T1, nsw, isif):
+    t = ["Molecular dynamics (Langevin thermostat%s)" % (", NpT" if isif == 3 else ", fixed cell"),
+         ("IBRION", 0, "MD"), ("MDALGO", 3, "Langevin"), ("ISYM", 0, "required for MD"),
+         ("POTIM", 2.0, "fs"), ("TEBEG", T0, "K"), ("TEEND", T1, "K"), ("NSW", nsw, ""),
+         ("ISIF", isif, "3: cell fluctuates (NpT), 2: cell fixed"),
+         ("LANGEVIN_GAMMA", "10 10 10", "1/ps, Cs Pb I")]
+    if isif == 3:
+        t += [("LANGEVIN_GAMMA_L", 10, "1/ps, lattice"), ("PMASS", 100, "amu, lattice mass")]
+    t += ["Machine-learned force field",
+          ("ML_LMLFF", ".TRUE.", ""), ("ML_MODE", "train", "on the fly: DFT only when the error estimate is large")]
+    return t
+
+
+def cmd_mlff(a):
+    """Inputs for the on-the-fly MLFF training (step 13): probe + 6 stages.
+    Folders vasp/13_mlff/{probe, s1_gamma, s2_delta, s3_vac, s4_strain_m2, s4_strain_p2, s5_path03..06, s6_gamma_hot}."""
+    out = os.path.join(HERE, "13_mlff")
+    g = sort_atoms(read(a.unit, format="vasp")); d = sort_atoms(read(a.cell, format="vasp"))
+    g80 = sort_atoms(g.repeat((2, 2, 1))); d80 = sort_atoms(d.repeat((2, 2, 1)))
+    # V_I+: remove one equatorial (8d) iodine, the I whose height along c is closest to a Pb plane
+    zpb = g80.positions[[i for i, s in enumerate(g80.get_chemical_symbols()) if s == "Pb"], 2]
+    iI = [i for i, s in enumerate(g80.get_chemical_symbols()) if s == "I"]
+    cz = g80.cell.lengths()[2]
+    def dz(z): return min(min(abs(z - p), cz - abs(z - p)) for p in zpb)
+    gv = g80.copy(); del gv[min(iI, key=lambda i: dz(g80.positions[i, 2]))]
+    K80g, K80d, K40 = (2, 2, 3), (3, 2, 2), (4, 3, 2)
+    jobs = [  # name, atoms, k, T0, T1, nsw, isif, charge
+        ("probe", g80, K80g, 300, 300, 200, 3, 0),
+        ("s1_gamma", g80, K80g, 100, 500, 4000, 3, 0),
+        ("s2_delta", d80, K80d, 100, 500, 4000, 3, 0),
+        ("s3_vac", gv, K80g, 300, 600, 4000, 3, 1)]
+    for e in (-2.0, 2.0):   # gamma clamped on (001), c from the fit, fixed cell
+        dc = {-2.0: 1.24, 2.0: -1.19}[e]
+        at = g80.copy(); L = at.cell.lengths()
+        at.set_cell(np.diag([L[0] * (1 + e / 100), L[1] * (1 + e / 100), L[2] * (1 + dc / 100)]), scale_atoms=True)
+        jobs.append(("s4_strain_%s2" % ("m" if e < 0 else "p"), at, K80g, 300, 300, 1500, 2, 0))
+    for k in (3, 4, 5, 6):   # gamma -> delta path images (fixed cells), intermediate structures
+        at = sort_atoms(read(os.path.join(HERE, "12_transform", "path", "%02d.vasp" % k), format="vasp"))
+        jobs.append(("s5_path%02d" % k, at, K40, 300, 300, 500, 2, 0))
+    jobs.append(("s6_gamma_hot", g80, K80g, 500, 700, 2000, 3, 0))
+    rows, order = ["MLFF training inputs (VASP 6.4.3, on the fly), %s" % out, ""], []
+    for name, at, k, T0, T1, nsw, isif, q in jobs:
+        dd = os.path.join(out, name); os.makedirs(dd, exist_ok=True)
+        write_poscar(os.path.join(dd, "POSCAR"), at, name)
+        write_kpoints(os.path.join(dd, "KPOINTS"), k)
+        tags = base_tags(".FALSE.") + ml_tags(T0, T1, nsw, isif) + para_tags(10, 2)
+        if q:
+            tags.insert(1, ("NELECT", nelect(at, q), "default minus the charge (V_I+)"))
+        incar(os.path.join(dd, "INCAR"), "MLFF training %s, %d atoms, %d-%d K, %d steps" % (name, len(at), T0, T1, nsw), tags)
+        rows.append("%-14s %3d atoms  k %s  %3d-%3d K  %5d steps x 2 fs  ISIF %d%s" % (name, len(at), "x".join(map(str, k)), T0, T1, nsw, isif, "  NELECT %d" % nelect(at, q) if q else ""))
+        if name != "probe":
+            order.append(os.path.relpath(dd, HERE))
+    open(os.path.join(out, "stages.txt"), "w").write(" ".join(order) + "\n")
+    open(os.path.join(out, "report.txt"), "w").write("\n".join(rows) + "\n")
+    print("\n".join(rows))
+
+
 STRAIN_FIT = os.path.join(HERE, "06_strain", "unit", "fit.txt")
 
 
@@ -949,6 +1012,10 @@ def main():
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--cell", default=os.path.join(HERE, "05_reference_phases", "delta_CsPbI3", "CONTCAR"))
     p.set_defaults(func=cmd_strain2)
+    p = sub.add_parser("mlff")
+    p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
+    p.add_argument("--cell", default=os.path.join(HERE, "05_reference_phases", "delta_CsPbI3", "CONTCAR"))
+    p.set_defaults(func=cmd_mlff)
     p = sub.add_parser("strain100")
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")

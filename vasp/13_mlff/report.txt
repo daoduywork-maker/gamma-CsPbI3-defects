@@ -1,0 +1,13 @@
+MLFF training inputs (VASP 6.4.3, on the fly), /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/13_mlff
+
+probe           80 atoms  k 2x2x3  300-300 K    200 steps x 2 fs  ISIF 3
+s1_gamma        80 atoms  k 2x2x3  100-500 K   4000 steps x 2 fs  ISIF 3
+s2_delta        80 atoms  k 3x2x2  100-500 K   4000 steps x 2 fs  ISIF 3
+s3_vac          79 atoms  k 2x2x3  300-600 K   4000 steps x 2 fs  ISIF 3  NELECT 696
+s4_strain_m2    80 atoms  k 2x2x3  300-300 K   1500 steps x 2 fs  ISIF 2
+s4_strain_p2    80 atoms  k 2x2x3  300-300 K   1500 steps x 2 fs  ISIF 2
+s5_path03       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
+s5_path04       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
+s5_path05       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
+s5_path06       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
+s6_gamma_hot    80 atoms  k 2x2x3  500-700 K   2000 steps x 2 fs  ISIF 3
