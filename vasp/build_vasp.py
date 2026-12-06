@@ -28,7 +28,7 @@ Subcommands (run from the project root; the cluster has no Python):
              python3 vasp/build_vasp.py strain_super
   delta_clamp  step 11: delta forced onto a gamma film clamped at +1%, three orientations
              python3 vasp/build_vasp.py delta_clamp
-  mlff         step 13: on-the-fly MLFF training inputs (probe + stages)
+  mlff         step 13: bulk MLFF training inputs (round 1 pristine, round 2 V_I+)
              python3 vasp/build_vasp.py mlff
   strain2      step 6: +-2 % scans of gamma (001), gamma (100) and delta (ab, ac, bc)
              python3 vasp/build_vasp.py strain2
@@ -741,55 +741,91 @@ def gamma_delta_interface(g, d, gap_scan=np.arange(0.0, 2.51, 0.25), ngrid=12):
     return sort_atoms(at), dict(dmin=m, gap=gap, sy=sy, sz=sz, strain_c=100 * (Ly / cd - 1), strain_a=100 * (Lz / (5 * ad) - 1))
 
 
+def _scale(at, f):
+    """copy of at with the cell axes scaled by f = (fa, fb, fc), atoms follow."""
+    at = at.copy(); L = at.cell.lengths()
+    at.set_cell(np.diag([L[0] * f[0], L[1] * f[1], L[2] * f[2]]), scale_atoms=True)
+    return at
+
+
+def strain_factors(plane, e):
+    """cell factors of gamma under biaxial strain e (%) on the (001) or (100) plane,
+    free axis at its fitted minimum, relative to the relaxed cell."""
+    if plane == "001":
+        fit = read_strain_fit()
+        return (1 + e / 100, 1 + e / 100, (1 + fit[e] / 100) / (1 + fit[0.0] / 100))
+    return ((1 + P100_DA[e] / 100) / (1 + P100_DA[0.0] / 100), 1 + e / 100, 1 + e / 100)
+
+
+DELTA_AC_DX = {-2.0: 2.6, 2.0: -2.2}    # % on delta b (free axis) for ac-plane strain, centres of the +-2 % scans
+ML_SIZE = [("ML_MCONF", 4000, "max. training structures (all stages together)"),
+           ("ML_MB", 6000, "max. local reference configurations per element")]
+
+
 def cmd_mlff(a):
-    """Inputs for the on-the-fly MLFF training (step 13): probe + 6 stages.
-    Folders vasp/13_mlff/{probe, s1_gamma, s2_delta, s3_vac, s4_strain_m2, s4_strain_p2, s5_path03..06, s6_gamma_hot}."""
+    """Bulk MLFF training (step 13), two rounds, for the anharmonic gamma/delta free energy
+    (round 1) and vacancy MD diffusion under strain (round 2). No slabs, no interfaces.
+    The probe folder (already on the cluster) is left as it is.
+    Round 1, pristine, 80 atoms: a1 gamma NpT 100-400 K, a2 delta NpT 100-700 K, a3 gamma NpT 400-700 K,
+      b1 gamma (001) +-1 +-2 %, b2 gamma (100) +-1 +-2 %, b3 delta ac-plane +-2 % (fixed cells, 200-550/600 K).
+    Round 2a, V_I+ (79 atoms): c1 8d, c2 4c (NpT 300-600 K), c3 8d at (001)/(100) +-2 % (fixed cells).
+    Round 2b, saddle points (159 atoms): d1 the seven hops at 0 %, d2 S1 S2 S4 S5 at (100) +-1 %
+      (the 0 % saddle image scaled into the strained cell), 150 K, 100 steps.
+    Every stage uses LREAL = .FALSE. so all training data come from the same DFT settings."""
     out = os.path.join(HERE, "13_mlff")
     g = sort_atoms(read(a.unit, format="vasp")); d = sort_atoms(read(a.cell, format="vasp"))
     g80 = sort_atoms(g.repeat((2, 2, 1))); d80 = sort_atoms(d.repeat((2, 2, 1)))
-    # V_I+: remove one equatorial (8d) iodine, the I whose height along c is closest to a Pb plane
-    zpb = g80.positions[[i for i, s in enumerate(g80.get_chemical_symbols()) if s == "Pb"], 2]
-    iI = [i for i, s in enumerate(g80.get_chemical_symbols()) if s == "I"]
+    syms = g80.get_chemical_symbols()
+    zpb = g80.positions[[i for i, s in enumerate(syms) if s == "Pb"], 2]
+    iI = [i for i, s in enumerate(syms) if s == "I"]
     cz = g80.cell.lengths()[2]
     def dz(z): return min(min(abs(z - p), cz - abs(z - p)) for p in zpb)
-    gv = g80.copy(); del gv[min(iI, key=lambda i: dz(g80.positions[i, 2]))]
-    K80g, K80d, K40 = (2, 2, 3), (3, 2, 2), (4, 3, 2)
-    jobs = [  # name, atoms, k, T0, T1, nsw, isif, charge
-        ("probe", g80, K80g, 300, 300, 200, 3, 0),
-        ("s1_gamma", g80, K80g, 100, 500, 4000, 3, 0),
-        ("s2_delta", d80, K80d, 100, 500, 4000, 3, 0),
-        ("s3_vac", gv, K80g, 300, 600, 4000, 3, 1)]
-    for e in (-2.0, 2.0):   # gamma clamped on (001), c from the fit, fixed cell
-        dc = {-2.0: 1.24, 2.0: -1.19}[e]
-        at = g80.copy(); L = at.cell.lengths()
-        at.set_cell(np.diag([L[0] * (1 + e / 100), L[1] * (1 + e / 100), L[2] * (1 + dc / 100)]), scale_atoms=True)
-        jobs.append(("s4_strain_%s2" % ("m" if e < 0 else "p"), at, K80g, 300, 300, 1500, 2, 0))
-    for k in (3, 4, 5, 6):   # gamma -> delta path images (fixed cells), intermediate structures
-        at = sort_atoms(read(os.path.join(HERE, "12_transform", "path", "%02d.vasp" % k), format="vasp"))
-        jobs.append(("s5_path%02d" % k, at, K40, 300, 300, 500, 2, 0))
-    jobs.append(("s6_gamma_hot", g80, K80g, 500, 700, 2000, 3, 0))
-    # gamma | delta interfaces (the boundary of a delta nucleus), with and without V_I+ at the boundary
-    gi, info = gamma_delta_interface(g, d)
-    xg = g.cell.lengths()[0]
-    iI = [i for i, s_ in enumerate(gi.get_chemical_symbols()) if s_ == "I"]
-    giv = gi.copy(); del giv[min(iI, key=lambda i: abs(gi.positions[i, 0] - xg))]
-    jobs.append(("s7_iface", gi, (2, 2, 2), 300, 500, 1500, 3, 0))
-    jobs.append(("s7_iface_vac", giv, (2, 2, 2), 300, 500, 1500, 3, 1))
-    rows, order = ["MLFF training inputs (VASP 6.4.3, on the fly), %s" % out, ""], []
-    for name, at, k, T0, T1, nsw, isif, q in jobs:
-        dd = os.path.join(out, name); os.makedirs(dd, exist_ok=True)
-        write_poscar(os.path.join(dd, "POSCAR"), at, name)
-        write_kpoints(os.path.join(dd, "KPOINTS"), k)
-        tags = base_tags(".FALSE.") + ml_tags(T0, T1, nsw, isif) + para_tags(10, 2)
-        if q:
-            tags.insert(1, ("NELECT", nelect(at, q), "default minus the charge (V_I+)"))
-        incar(os.path.join(dd, "INCAR"), "MLFF training %s, %d atoms, %d-%d K, %d steps" % (name, len(at), T0, T1, nsw), tags)
-        rows.append("%-14s %3d atoms  k %s  %3d-%3d K  %5d steps x 2 fs  ISIF %d%s" % (name, len(at), "x".join(map(str, k)), T0, T1, nsw, isif, "  NELECT %d" % nelect(at, q) if q else ""))
-        if name != "probe":
+    v8d = g80.copy(); del v8d[min(iI, key=lambda i: dz(g80.positions[i, 2]))]   # equatorial: in a Pb plane
+    v4c = g80.copy(); del v4c[max(iI, key=lambda i: dz(g80.positions[i, 2]))]   # apical: between Pb planes
+    Kg, Kd, K160 = (2, 2, 3), (3, 2, 2), (2, 2, 2)
+    r1, r2a, r2b = [], [], []      # name, atoms, k, T0, T1, nsw, isif, charge
+    r1 += [("a1_gamma", g80, Kg, 100, 400, 3000, 3, 0),
+           ("a2_delta", d80, Kd, 100, 700, 3000, 3, 0),
+           ("a3_gamma_hot", g80, Kg, 400, 700, 3000, 3, 0)]
+    for pl, tag in (("001", "b1"), ("100", "b2")):
+        for e in (-2.0, -1.0, 1.0, 2.0):
+            r1.append(("%s_g%s_%s%d" % (tag, pl, "m" if e < 0 else "p", abs(e)), _scale(g80, strain_factors(pl, e)), Kg, 200, 550, 1000, 2, 0))
+    for e in (-2.0, 2.0):
+        f = (1 + e / 100, 1 + DELTA_AC_DX[e] / 100, 1 + e / 100)
+        r1.append(("b3_dac_%s2" % ("m" if e < 0 else "p"), _scale(d80, f), Kd, 200, 600, 1000, 2, 0))
+    r2a += [("c1_vac8d", v8d, Kg, 300, 600, 3000, 3, 1),
+            ("c2_vac4c", v4c, Kg, 300, 600, 2000, 3, 1)]
+    for pl in ("001", "100"):
+        for e in (-2.0, 2.0):
+            r2a.append(("c3_vac_%s_%s2" % (pl, "m" if e < 0 else "p"), _scale(v8d, strain_factors(pl, e)), Kg, 300, 550, 1000, 2, 1))
+    saddle = {}
+    for h in ("S1", "S2", "S3", "S4", "S5", "S6", "L3"):
+        hd = os.path.join(HERE, "04_bulk_neb", "q+1", h)
+        E = {int(l.split()[0]): float(l.split()[1]) for l in open(os.path.join(hd, "neb_data.txt")) if l[0] != "#"}
+        top = max((i for i in E if 0 < i < max(E)), key=lambda i: E[i])
+        saddle[h] = (top, read(os.path.join(hd, "%02d" % top, "CONTCAR"), format="vasp"))
+        r2b.append(("d1_saddle_%s" % h, saddle[h][1], K160, 150, 150, 100, 2, 1))
+    for e in (-1.0, 1.0):
+        for h in ("S1", "S2", "S4", "S5"):
+            r2b.append(("d2_saddle_%s_100%s1" % (h, "m" if e < 0 else "p"), _scale(saddle[h][1], strain_factors("100", e)), K160, 150, 150, 100, 2, 1))
+    rows = ["Bulk MLFF training inputs (VASP 6.4.3, on the fly), %s" % out,
+            "saddle images (highest intermediate image of each 0 %% NEB): %s" % ", ".join("%s %02d" % (h, s[0]) for h, s in saddle.items()), ""]
+    for rname, jobs in (("round1", r1), ("round2a", r2a), ("round2b", r2b)):
+        order = []
+        rows.append("[%s]" % rname)
+        for name, at, k, T0, T1, nsw, isif, q in jobs:
+            dd = os.path.join(out, name); os.makedirs(dd, exist_ok=True)
+            write_poscar(os.path.join(dd, "POSCAR"), at, name)
+            write_kpoints(os.path.join(dd, "KPOINTS"), k)
+            tags = base_tags(".FALSE.") + ml_tags(T0, T1, nsw, isif) + ML_SIZE + para_tags(10, 2)
+            if q:
+                tags.insert(1, ("NELECT", nelect(at, q), "default minus the charge (V_I+)"))
+            incar(os.path.join(dd, "INCAR"), "MLFF training %s, %d atoms, %d-%d K, %d steps" % (name, len(at), T0, T1, nsw), tags)
+            rows.append("%-22s %3d atoms  cell %7.3f %7.3f %7.3f  k %s  %3d-%3d K  %5d steps  ISIF %d%s" % (
+                name, len(at), *at.cell.lengths(), "x".join(map(str, k)), T0, T1, nsw, isif, "  NELECT %d" % nelect(at, q) if q else ""))
             order.append(os.path.relpath(dd, HERE))
-    rows += ["", "s7 interface: gamma bc plane, delta in-plane strain c %+.1f %%, 5a %+.1f %%; gap %+.2f A, shift (%.3f, %.3f); closest pair %.2f A"
-             % (info["strain_c"], info["strain_a"], info["gap"], info["sy"], info["sz"], info["dmin"])]
-    open(os.path.join(out, "stages.txt"), "w").write(" ".join(order) + "\n")
+        open(os.path.join(out, "stages_%s.txt" % rname), "w").write(" ".join(order) + "\n")
+        rows.append("")
     open(os.path.join(out, "report.txt"), "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
 

@@ -1,17 +1,43 @@
-MLFF training inputs (VASP 6.4.3, on the fly), /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/13_mlff
+Bulk MLFF training inputs (VASP 6.4.3, on the fly), /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/13_mlff
+saddle images (highest intermediate image of each 0 % NEB): S1 02, S2 03, S3 02, S4 03, S5 02, S6 02, L3 03
 
-probe           80 atoms  k 2x2x3  300-300 K    200 steps x 2 fs  ISIF 3
-s1_gamma        80 atoms  k 2x2x3  100-500 K   4000 steps x 2 fs  ISIF 3
-s2_delta        80 atoms  k 3x2x2  100-500 K   4000 steps x 2 fs  ISIF 3
-s3_vac          79 atoms  k 2x2x3  300-600 K   4000 steps x 2 fs  ISIF 3  NELECT 696
-s4_strain_m2    80 atoms  k 2x2x3  300-300 K   1500 steps x 2 fs  ISIF 2
-s4_strain_p2    80 atoms  k 2x2x3  300-300 K   1500 steps x 2 fs  ISIF 2
-s5_path03       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
-s5_path04       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
-s5_path05       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
-s5_path06       40 atoms  k 4x3x2  300-300 K    500 steps x 2 fs  ISIF 2
-s6_gamma_hot    80 atoms  k 2x2x3  500-700 K   2000 steps x 2 fs  ISIF 3
-s7_iface       180 atoms  k 2x2x2  300-500 K   1500 steps x 2 fs  ISIF 3
-s7_iface_vac   179 atoms  k 2x2x2  300-500 K   1500 steps x 2 fs  ISIF 3  NELECT 1576
+[round1]
+a1_gamma                80 atoms  cell  16.741  17.899  12.402  k 2x2x3  100-400 K   3000 steps  ISIF 3
+a2_delta                80 atoms  cell   9.517  20.840  17.663  k 3x2x2  100-700 K   3000 steps  ISIF 3
+a3_gamma_hot            80 atoms  cell  16.741  17.899  12.402  k 2x2x3  400-700 K   3000 steps  ISIF 3
+b1_g001_m2              80 atoms  cell  16.406  17.541  12.555  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b1_g001_m1              80 atoms  cell  16.574  17.720  12.479  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b1_g001_p1              80 atoms  cell  16.908  18.078  12.329  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b1_g001_p2              80 atoms  cell  17.076  18.257  12.260  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b2_g100_m2              80 atoms  cell  17.285  17.541  12.154  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b2_g100_m1              80 atoms  cell  17.016  17.720  12.278  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b2_g100_p1              80 atoms  cell  16.451  18.078  12.526  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b2_g100_p2              80 atoms  cell  16.214  18.257  12.650  k 2x2x3  200-550 K   1000 steps  ISIF 2
+b3_dac_m2               80 atoms  cell   9.326  21.381  17.310  k 3x2x2  200-600 K   1000 steps  ISIF 2
+b3_dac_p2               80 atoms  cell   9.707  20.381  18.016  k 3x2x2  200-600 K   1000 steps  ISIF 2
 
-s7 interface: gamma bc plane, delta in-plane strain c +1.3 %, 5a +4.3 %; gap +2.00 A, shift (0.167, 0.333); closest pair 3.11 A
+[round2a]
+c1_vac8d                79 atoms  cell  16.741  17.899  12.402  k 2x2x3  300-600 K   3000 steps  ISIF 3  NELECT 696
+c2_vac4c                79 atoms  cell  16.741  17.899  12.402  k 2x2x3  300-600 K   2000 steps  ISIF 3  NELECT 696
+c3_vac_001_m2           79 atoms  cell  16.406  17.541  12.555  k 2x2x3  300-550 K   1000 steps  ISIF 2  NELECT 696
+c3_vac_001_p2           79 atoms  cell  17.076  18.257  12.260  k 2x2x3  300-550 K   1000 steps  ISIF 2  NELECT 696
+c3_vac_100_m2           79 atoms  cell  17.285  17.541  12.154  k 2x2x3  300-550 K   1000 steps  ISIF 2  NELECT 696
+c3_vac_100_p2           79 atoms  cell  16.214  18.257  12.650  k 2x2x3  300-550 K   1000 steps  ISIF 2  NELECT 696
+
+[round2b]
+d1_saddle_S1           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_S2           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_S3           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_S4           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_S5           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_S6           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d1_saddle_L3           159 atoms  cell  16.741  17.899  24.804  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S1_100m1     159 atoms  cell  17.016  17.720  24.556  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S2_100m1     159 atoms  cell  17.016  17.720  24.556  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S4_100m1     159 atoms  cell  17.016  17.720  24.556  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S5_100m1     159 atoms  cell  17.016  17.720  24.556  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S1_100p1     159 atoms  cell  16.451  18.078  25.052  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S2_100p1     159 atoms  cell  16.451  18.078  25.052  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S4_100p1     159 atoms  cell  16.451  18.078  25.052  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+d2_saddle_S5_100p1     159 atoms  cell  16.451  18.078  25.052  k 2x2x2  150-150 K    100 steps  ISIF 2  NELECT 1400
+
