@@ -31,8 +31,8 @@ LANGEVIN_GAMMA = 10 10 10        ! 1/ps, Cs Pb I
 # Machine-learned force field
 ML_LMLFF = .TRUE.        
 ML_MODE  = train           ! on the fly: DFT only when the error estimate is large
-ML_MCONF = 4000            ! max. training structures (all stages together)
-ML_MB    = 6000            ! max. local reference configurations per element
+ML_MCONF = 2500            ! max. training structures (all stages together)
+ML_MB    = 2000            ! max. local reference configurations per element
 
 # Parallelisation (40 cores per std40 node)
 NCORE    = 10            

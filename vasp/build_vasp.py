@@ -758,8 +758,8 @@ def strain_factors(plane, e):
 
 
 DELTA_AC_DX = {-2.0: 2.6, 2.0: -2.2}    # % on delta b (free axis) for ac-plane strain, centres of the +-2 % scans
-ML_SIZE = [("ML_MCONF", 4000, "max. training structures (all stages together)"),
-           ("ML_MB", 6000, "max. local reference configurations per element")]
+ML_SIZE = [("ML_MCONF", 2500, "max. training structures (all stages together); memory scales with ML_MCONF x ML_MB"),
+           ("ML_MB", 2000, "max. local reference configurations per element (4000 x 6000 needed 6.6 GB per rank: killed, 218643)")]
 
 
 def cmd_mlff(a):
