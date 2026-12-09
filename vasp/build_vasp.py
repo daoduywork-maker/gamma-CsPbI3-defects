@@ -788,7 +788,7 @@ def cmd_mlff(a):
     r1, r2a, r2b = [], [], []      # name, atoms, k, T0, T1, nsw, isif, charge
     r1 += [("a1_gamma", g80, Kg, 100, 400, 3000, 3, 0),
            ("a2_delta", d80, Kd, 100, 700, 2000, 3, 0),
-           ("a3_gamma_hot", g80, Kg, 150, 700, 3000, 3, 0)   # 150 K: a1 stopped early at about 170 K (9 Dec)]
+           ("a3_gamma_hot", g80, Kg, 180, 700, 3000, 3, 0)   # 180 K: a1 stopped early at step ~1014, target 201 K (9 Dec)]
     for pl, tag in (("001", "b1"), ("100", "b2")):
         for e in (-2.0, -1.0, 1.0, 2.0):
             r1.append(("%s_g%s_%s%d" % (tag, pl, "m" if e < 0 else "p", abs(e)), _scale(g80, strain_factors(pl, e)), Kg, 200, 550, 600, 2, 0))
