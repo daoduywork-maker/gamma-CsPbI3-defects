@@ -6,7 +6,7 @@ PREC     = Accurate
 ENCUT    = 500             ! eV; PAW Cs_sv, Pb_d, I
 LASPH    = .TRUE.          ! non-spherical terms inside the PAW spheres
 LREAL    = .FALSE.         ! Auto for the 159/160-atom cells, .FALSE. for small cells
-ALGO     = Normal        
+ALGO     = Fast          
 NELM     = 200           
 EDIFF    = 1E-6            ! eV
 ISMEAR   = 0               ! Gaussian
@@ -23,7 +23,7 @@ ISYM     = 0               ! required for MD
 POTIM    = 2.0             ! fs
 TEBEG    = 400             ! K
 TEEND    = 700             ! K
-NSW      = 3000          
+NSW      = 2000          
 ISIF     = 3               ! 3: cell fluctuates (NpT), 2: cell fixed
 LANGEVIN_GAMMA = 10 10 10        ! 1/ps, Cs Pb I
 LANGEVIN_GAMMA_L = 10              ! 1/ps, lattice
@@ -37,4 +37,4 @@ ML_MB    = 2000            ! max. local reference configurations per element
 
 # Parallelisation (40 cores per std40 node)
 NCORE    = 10            
-KPAR     = 2               ! k-point groups, more of them is faster but uses more memory
+KPAR     = 4               ! k-point groups, more of them is faster but uses more memory

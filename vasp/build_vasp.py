@@ -785,14 +785,14 @@ def cmd_mlff(a):
     Kg, Kd, K160 = (2, 2, 3), (3, 2, 2), (2, 2, 2)
     r1, r2a, r2b = [], [], []      # name, atoms, k, T0, T1, nsw, isif, charge
     r1 += [("a1_gamma", g80, Kg, 100, 400, 3000, 3, 0),
-           ("a2_delta", d80, Kd, 100, 700, 3000, 3, 0),
-           ("a3_gamma_hot", g80, Kg, 400, 700, 3000, 3, 0)]
+           ("a2_delta", d80, Kd, 100, 700, 2000, 3, 0),
+           ("a3_gamma_hot", g80, Kg, 400, 700, 2000, 3, 0)]
     for pl, tag in (("001", "b1"), ("100", "b2")):
         for e in (-2.0, -1.0, 1.0, 2.0):
-            r1.append(("%s_g%s_%s%d" % (tag, pl, "m" if e < 0 else "p", abs(e)), _scale(g80, strain_factors(pl, e)), Kg, 200, 550, 1000, 2, 0))
+            r1.append(("%s_g%s_%s%d" % (tag, pl, "m" if e < 0 else "p", abs(e)), _scale(g80, strain_factors(pl, e)), Kg, 200, 550, 600, 2, 0))
     for e in (-2.0, 2.0):
         f = (1 + e / 100, 1 + DELTA_AC_DX[e] / 100, 1 + e / 100)
-        r1.append(("b3_dac_%s2" % ("m" if e < 0 else "p"), _scale(d80, f), Kd, 200, 600, 1000, 2, 0))
+        r1.append(("b3_dac_%s2" % ("m" if e < 0 else "p"), _scale(d80, f), Kd, 200, 600, 600, 2, 0))
     r2a += [("c1_vac8d", v8d, Kg, 300, 600, 3000, 3, 1),
             ("c2_vac4c", v4c, Kg, 300, 600, 2000, 3, 1)]
     for pl in ("001", "100"):
@@ -817,7 +817,7 @@ def cmd_mlff(a):
             dd = os.path.join(out, name); os.makedirs(dd, exist_ok=True)
             write_poscar(os.path.join(dd, "POSCAR"), at, name)
             write_kpoints(os.path.join(dd, "KPOINTS"), k)
-            tags = base_tags(".FALSE.") + ml_tags(T0, T1, nsw, isif) + ML_SIZE + para_tags(10, 2)
+            tags = _tags(".FALSE.", {"ALGO": "Fast"}) + ml_tags(T0, T1, nsw, isif) + ML_SIZE + para_tags(10, 4)   # Fast + KPAR 4: cheaper DFT calls (9 Dec)
             if q:
                 tags.insert(1, ("NELECT", nelect(at, q), "default minus the charge (V_I+)"))
             incar(os.path.join(dd, "INCAR"), "MLFF training %s, %d atoms, %d-%d K, %d steps" % (name, len(at), T0, T1, nsw), tags)
