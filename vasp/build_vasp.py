@@ -711,7 +711,9 @@ def ml_tags(T0, T1, nsw, isif):
     if isif == 3:
         t += [("LANGEVIN_GAMMA_L", 10, "1/ps, lattice"), ("PMASS", 100, "amu, lattice mass")]
     t += ["Machine-learned force field",
-          ("ML_LMLFF", ".TRUE.", ""), ("ML_MODE", "train", "on the fly: DFT only when the error estimate is large")]
+          ("ML_LMLFF", ".TRUE.", ""), ("ML_MODE", "train", "on the fly: DFT only when the error estimate is large"),
+          ("ML_ICRITERIA", 0, "fixed threshold (9 Dec: the adaptive one kept DFT at the 10% ML_NMDINT ceiling)"),
+          ("ML_CTIFOR", 0.010, "eV/A, max Bayesian force error that triggers DFT")]
     return t
 
 
