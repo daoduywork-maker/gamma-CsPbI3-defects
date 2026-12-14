@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>γ-CsPbI₃ hop map</title>
+<meta name="claude:search" content="Interactive 3D map of iodine-vacancy hops S1-S6 and L1-L4 around one PbI6 octahedron in gamma-CsPbI3, built from relaxed DFT cells, with strain states">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161615);--fg:light-dark(#0B0B0B,#EDEDEA);--mut:light-dark(#52514E,#A3A19C);--line:light-dark(#E4E2DC,#33322F);--card:light-dark(#F7F6F3,#1F1E1C)}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,"DejaVu Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}
+p.sub{margin:0 0 12px;color:var(--mut);font-size:13px}
+.wrap{display:grid;grid-template-columns:1fr 280px;gap:16px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}}
+.stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);aspect-ratio:1/1;max-height:80vh;touch-action:none}
+canvas{width:100%;height:100%;display:block;cursor:grab}
+.panel{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 8px}
+select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+.fam{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px}
+.fam .ea{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:240px}
+.note{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Iodine-vacancy hops around one PbI₆ octahedron</h1>
+<p class="sub">Positions from the relaxed 160-atom supercells (PBEsol). Hop labels follow the end-site types (4c/8d) and length, the same rule as the NEB setup. Drag to rotate, scroll or pinch to zoom, hover a hop for its barriers.</p>
+<div class="wrap">
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div id="tip"></div></div>
+ <div class="panel">
+  <div class="box"><h2>Strain state</h2><select id="state"></select>
+   <div class="note" id="stnote" style="margin-top:6px"></div></div>
+  <div class="box"><h2>View</h2><div class="row">
+   <button data-v="a">along a</button><button data-v="b">along b</button><button data-v="c">along c</button><button data-v="iso">tilted</button></div></div>
+  <div class="box"><h2>Hop families</h2><div class="fam" id="fam"></div>
+   <div class="note" style="margin-top:6px">Barrier from 8d / from 4c (eV). Line width ∝ √(rate out of the start site at 300 K).</div></div>
+  <div class="box"><h2>Show</h2>
+   <label><input type="checkbox" id="outer"> hops into neighbouring octahedra</label>
+   <label><input type="checkbox" id="longh"> long hops L1–L4</label>
+   <label><input type="checkbox" id="bonds" checked> Pb–I bonds</label>
+   <label><input type="checkbox" id="cs"> Cs atoms</label>
+   <label><input type="checkbox" id="lab" checked> labels</label>
+   <label><input type="checkbox" id="dark"> dark theme</label></div>
+ </div>
+</div>
+</main>
+<script>
+{
+const D = {"center": 44, "vacancy": 74, "atoms": [{"k": 1, "el": "Cs", "site": ""}, {"k": 4, "el": "Cs", "site": ""}, {"k": 7, "el": "Cs", "site": ""}, {"k": 9, "el": "Cs", "site": ""}, {"k": 10, "el": "Cs", "site": ""}, {"k": 12, "el": "Cs", "site": ""}, {"k": 23, "el": "Cs", "site": ""}, {"k": 26, "el": "Cs", "site": ""}, {"k": 38, "el": "Pb", "site": ""}, {"k": 41, "el": "Pb", "site": ""}, {"k": 44, "el": "Pb", "site": ""}, {"k": 45, "el": "Pb", "site": ""}, {"k": 46, "el": "Pb", "site": ""}, {"k": 54, "el": "Pb", "site": ""}, {"k": 62, "el": "Pb", "site": ""}, {"k": 65, "el": "I", "site": "4c"}, {"k": 66, "el": "I", "site": "4c"}, {"k": 68, "el": "I", "site": "8d"}, {"k": 69, "el": "I", "site": "8d"}, {"k": 71, "el": "I", "site": "8d"}, {"k": 74, "el": "I", "site": "8d"}, {"k": 79, "el": "I", "site": "4c"}, {"k": 81, "el": "I", "site": "8d"}, {"k": 83, "el": "I", "site": "8d"}, {"k": 84, "el": "I", "site": "8d"}, {"k": 90, "el": "I", "site": "4c"}, {"k": 92, "el": "I", "site": "8d"}, {"k": 97, "el": "I", "site": "8d"}, {"k": 99, "el": "I", "site": "8d"}, {"k": 100, "el": "I", "site": "4c"}, {"k": 103, "el": "I", "site": "4c"}, {"k": 106, "el": "I", "site": "8d"}, {"k": 108, "el": "I", "site": "8d"}, {"k": 109, "el": "I", "site": "8d"}, {"k": 111, "el": "I", "site": "8d"}, {"k": 114, "el": "I", "site": "4c"}, {"k": 122, "el": "I", "site": "8d"}, {"k": 127, "el": "I", "site": "4c"}, {"k": 132, "el": "I", "site": "8d"}, {"k": 138, "el": "I", "site": "4c"}, {"k": 140, "el": "I", "site": "8d"}, {"k": 151, "el": "I", "site": "4c"}, {"k": 154, "el": "I", "site": "8d"}], "hops": [{"i": 65, "j": 66, "h": "L3", "edge": false}, {"i": 65, "j": 69, "h": "S5", "edge": false}, {"i": 65, "j": 71, "h": "S4", "edge": false}, {"i": 65, "j": 74, "h": "S4", "edge": true}, {"i": 65, "j": 84, "h": "S5", "edge": true}, {"i": 65, "j": 90, "h": "L3", "edge": false}, {"i": 65, "j": 92, "h": "S2", "edge": true}, {"i": 65, "j": 97, "h": "S2", "edge": false}, {"i": 65, "j": 99, "h": "S3", "edge": false}, {"i": 65, "j": 106, "h": "S3", "edge": true}, {"i": 65, "j": 122, "h": "L4", "edge": false}, {"i": 74, "j": 68, "h": "S6", "edge": false}, {"i": 74, "j": 71, "h": "L2", "edge": false}, {"i": 74, "j": 79, "h": "S5", "edge": false}, {"i": 74, "j": 84, "h": "S1", "edge": true}, {"i": 74, "j": 92, "h": "S6", "edge": true}, {"i": 74, "j": 100, "h": "S3", "edge": true}, {"i": 74, "j": 114, "h": "S2", "edge": false}, {"i": 74, "j": 132, "h": "S1", "edge": false}, {"i": 74, "j": 154, "h": "L1", "edge": false}, {"i": 84, "j": 66, "h": "S3", "edge": false}, {"i": 84, "j": 68, "h": "L1", "edge": false}, {"i": 84, "j": 79, "h": "L4", "edge": false}, {"i": 84, "j": 81, "h": "L2", "edge": false}, {"i": 84, "j": 100, "h": "S2", "edge": true}, {"i": 84, "j": 106, "h": "S6", "edge": true}, {"i": 84, "j": 122, "h": "S1", "edge": false}, {"i": 84, "j": 127, "h": "S4", "edge": false}, {"i": 92, "j": 90, "h": "L4", "edge": false}, {"i": 92, "j": 97, "h": "L2", "edge": false}, {"i": 92, "j": 100, "h": "S5", "edge": true}, {"i": 92, "j": 103, "h": "S3", "edge": false}, {"i": 92, "j": 106, "h": "S1", "edge": true}, {"i": 92, "j": 108, "h": "L1", "edge": false}, {"i": 92, "j": 138, "h": "S4", "edge": false}, {"i": 92, "j": 154, "h": "S1", "edge": false}, {"i": 100, "j": 79, "h": "L3", "edge": false}, {"i": 100, "j": 81, "h": "S2", "edge": false}, {"i": 100, "j": 83, "h": "S3", "edge": false}, {"i": 100, "j": 103, "h": "L3", "edge": false}, {"i": 100, "j": 106, "h": "S4", "edge": true}, {"i": 100, "j": 109, "h": "S5", "edge": false}, {"i": 100, "j": 111, "h": "S4", "edge": false}, {"i": 100, "j": 154, "h": "L4", "edge": false}, {"i": 106, "j": 90, "h": "S5", "edge": false}, {"i": 106, "j": 108, "h": "S6", "edge": false}, {"i": 106, "j": 111, "h": "L2", "edge": false}, {"i": 106, "j": 122, "h": "L1", "edge": false}, {"i": 106, "j": 140, "h": "S1", "edge": false}, {"i": 106, "j": 151, "h": "S2", "edge": false}], "states": [{"name": "Unstrained", "normal": null, "pos": {"1": [0.264, -3.756, -3.101], "4": [-0.264, -5.193, 3.101], "7": [-3.922, -0.718, 3.101], "9": [0.264, 5.193, -3.101], "10": [3.922, 0.718, -3.101], "12": [-0.264, 3.756, 3.101], "23": [4.449, -0.718, 3.101], "26": [-4.449, 0.718, -3.101], "38": [-4.185, -4.475, 0.0], "41": [0.0, 0.0, -6.201], "44": [0.0, 0.0, 0.0], "45": [0.0, 0.0, 6.201], "46": [-4.185, 4.475, 0.0], "54": [4.185, -4.475, 0.0], "62": [4.185, 4.475, 0.0], "65": [-0.651, -0.062, -3.101], "66": [-3.534, -4.537, -3.101], "68": [1.567, -6.214, -0.471], "69": [-1.567, -2.736, -6.672], "71": [2.618, -1.739, -5.73], "74": [2.618, -1.739, -0.471], "79": [3.534, -4.413, 3.101], "81": [-1.567, -2.736, 5.73], "83": [2.618, -1.739, 6.672], "84": [-1.567, -2.736, 0.471], "90": [-3.534, 4.413, -3.101], "92": [1.567, 2.736, -0.471], "97": [1.567, 2.736, -5.73], "99": [-2.618, 1.739, -6.672], "100": [0.651, 0.062, 3.101], "103": [3.534, 4.537, 3.101], "106": [-2.618, 1.739, 0.471], "108": [-1.567, 6.214, 0.471], "109": [1.567, 2.736, 6.672], "111": [-2.618, 1.739, 5.73], "114": [4.836, -4.537, -3.101], "122": [-5.752, -1.739, -0.471], "127": [-4.836, -4.413, 3.101], "132": [6.804, -2.736, 0.471], "138": [4.836, 4.413, -3.101], "140": [-6.804, 2.736, -0.471], "151": [-4.836, 4.537, 3.101], "154": [5.752, 1.739, 0.471]}, "barrier": {"S1": {"8d": 0.345}, "S2": {"8d": 0.3251, "4c": 0.326}, "S3": {"8d": 0.4611, "4c": 0.462}, "S4": {"8d": 0.3251, "4c": 0.326}, "S5": {"8d": 0.3471, "4c": 0.348}, "S6": {"8d": 0.434}, "L3": {"4c": 0.777}}, "cell": [16.741, 17.899, 24.804], "dsite": 0.00086}, {"name": "(100) film, \u22122%", "normal": "a", "pos": {"1": [0.199, -3.707, -3.038], "4": [-0.199, -5.063, 3.038], "7": [-4.123, -0.678, 3.038], "9": [0.199, 5.063, -3.038], "10": [4.123, 0.678, -3.038], "12": [-0.199, 3.707, 3.038], "23": [4.52, -0.678, 3.038], "26": [-4.52, 0.678, -3.038], "38": [-4.321, -4.385, 0.0], "41": [0.0, 0.0, -6.077], "44": [0.0, 0.0, 0.0], "45": [0.0, 0.0, 6.077], "46": [-4.321, 4.385, 0.0], "54": [4.321, -4.385, 0.0], "62": [4.321, 4.385, 0.0], "65": [-0.793, -0.03, -3.038], "66": [-3.528, -4.415, -3.038], "68": [1.719, -6.143, -0.527], "69": [-1.719, -2.628, -6.604], "71": [2.602, -1.758, -5.55], "74": [2.602, -1.758, -0.527], "79": [3.528, -4.355, 3.038], "81": [-1.719, -2.628, 5.55], "83": [2.602, -1.758, 6.604], "84": [-1.719, -2.628, 0.527], "90": [-3.528, 4.355, -3.038], "92": [1.719, 2.628, -0.527], "97": [1.719, 2.628, -5.55], "99": [-2.602, 1.758, -6.604], "100": [0.793, 0.03, 3.038], "103": [3.528, 4.415, 3.038], "106": [-2.602, 1.758, 0.527], "108": [-1.719, 6.143, 0.527], "109": [1.719, 2.628, 6.604], "111": [-2.602, 1.758, 5.55], "114": [5.114, -4.415, -3.038], "122": [-6.04, -1.758, -0.527], "127": [-5.114, -4.355, 3.038], "132": [6.923, -2.628, 0.527], "138": [5.114, 4.355, -3.038], "140": [-6.923, 2.628, -0.527], "151": [-5.114, 4.415, 3.038], "154": [6.04, 1.758, 0.527]}, "barrier": {"S1": {"8d": 0.3771}, "S2": {"8d": 0.3209, "4c": 0.3405}, "S3": {"8d": 0.4424, "4c": 0.462}, "S4": {"8d": 0.2816, "4c": 0.3012}, "S5": {"8d": 0.337, "4c": 0.3566}, "S6": {"8d": 0.434}, "L3": {"4c": 0.777}}, "cell": [17.285, 17.541, 24.308], "dsite": 0.0196}, {"name": "(100) film, +2%", "normal": "a", "pos": {"1": [0.314, -3.783, -3.163], "4": [-0.314, -5.345, 3.163], "7": [-3.739, -0.781, 3.163], "9": [0.314, 5.345, -3.163], "10": [3.739, 0.781, -3.163], "12": [-0.314, 3.783, 3.163], "23": [4.368, -0.781, 3.163], "26": [-4.368, 0.781, -3.163], "38": [-4.053, -4.564, 0.0], "41": [0.0, 0.0, -6.325], "44": [0.0, 0.0, 0.0], "45": [0.0, 0.0, 6.325], "46": [-4.053, 4.564, 0.0], "54": [4.053, -4.564, 0.0], "62": [4.053, 4.564, 0.0], "65": [-0.54, -0.054, -3.163], "66": [-3.513, -4.618, -3.163], "68": [1.451, -6.324, -0.473], "69": [-1.451, -2.805, -6.798], "71": [2.602, -1.759, -5.852], "74": [2.602, -1.759, -0.473], "79": [3.513, -4.511, 3.163], "81": [-1.451, -2.805, 5.852], "83": [2.602, -1.759, 6.798], "84": [-1.451, -2.805, 0.473], "90": [-3.513, 4.511, -3.163], "92": [1.451, 2.805, -0.473], "97": [1.451, 2.805, -5.852], "99": [-2.602, 1.759, -6.798], "100": [0.54, 0.054, 3.163], "103": [3.513, 4.618, 3.163], "106": [-2.602, 1.759, 0.473], "108": [-1.451, 6.324, 0.473], "109": [1.451, 2.805, 6.798], "111": [-2.602, 1.759, 5.852], "114": [4.594, -4.618, -3.163], "122": [-5.505, -1.759, -0.473], "127": [-4.594, -4.511, 3.163], "132": [6.656, -2.805, 0.473], "138": [4.594, 4.511, -3.163], "140": [-6.656, 2.805, -0.473], "151": [-4.594, 4.618, 3.163], "154": [5.505, 1.759, 0.473]}, "barrier": {"S1": {"8d": 0.2903}, "S2": {"8d": 0.3375, "4c": 0.2901}, "S3": {"8d": 0.462, "4c": 0.4146}, "S4": {"8d": 0.3627, "4c": 0.3153}, "S5": {"8d": 0.3442, "4c": 0.2968}, "S6": {"8d": 0.434}, "L3": {"4c": 0.777}}, "cell": [16.214, 18.257, 25.3], "dsite": -0.0474}, {"name": "(001) film, \u22122%", "normal": "c", "pos": {"1": [0.273, -3.628, -3.139], "4": [-0.273, -5.143, 3.139], "7": [-3.829, -0.758, 3.139], "9": [0.273, 5.143, -3.139], "10": [3.829, 0.758, -3.139], "12": [-0.273, 3.628, 3.139], "23": [4.374, -0.758, 3.139], "26": [-4.374, 0.758, -3.139], "38": [-4.102, -4.385, 0.0], "41": [0.0, 0.0, -6.277], "44": [0.0, 0.0, 0.0], "45": [0.0, 0.0, 6.277], "46": [-4.102, 4.385, 0.0], "54": [4.102, -4.385, 0.0], "62": [4.102, 4.385, 0.0], "65": [-0.577, 0.036, -3.139], "66": [-3.524, -4.349, -3.139], "68": [1.455, -6.012, -0.463], "69": [-1.455, -2.759, -6.74], "71": [2.647, -1.627, -5.814], "74": [2.647, -1.627, -0.463], "79": [3.524, -4.422, 3.139], "81": [-1.455, -2.759, 5.814], "83": [2.647, -1.627, 6.74], "84": [-1.455, -2.759, 0.463], "90": [-3.524, 4.422, -3.139], "92": [1.455, 2.759, -0.463], "97": [1.455, 2.759, -5.814], "99": [-2.647, 1.627, -6.74], "100": [0.577, -0.036, 3.139], "103": [3.524, 4.349, 3.139], "106": [-2.647, 1.627, 0.463], "108": [-1.455, 6.012, 0.463], "109": [1.455, 2.759, 6.74], "111": [-2.647, 1.627, 5.814], "114": [4.679, -4.349, -3.139], "122": [-5.556, -1.627, -0.463], "127": [-4.679, -4.422, 3.139], "132": [6.749, -2.759, 0.463], "138": [4.679, 4.422, -3.139], "140": [-6.749, 2.759, -0.463], "151": [-4.679, 4.349, 3.139], "154": [5.556, 1.627, 0.463]}, "barrier": {"S1": {"8d": 0.3471}, "S2": {"8d": 0.3371, "4c": 0.3283}, "S3": {"8d": 0.462, "4c": 0.4532}, "S4": {"8d": 0.3346, "4c": 0.3258}, "S5": {"8d": 0.3801, "4c": 0.3713}, "S6": {"8d": 0.434}, "L3": {"4c": 0.777}}, "cell": [16.406, 17.541, 25.109], "dsite": -0.0088}, {"name": "(001) film, +2%", "normal": "c", "pos": {"1": [0.243, -3.868, -3.065], "4": [-0.243, -5.261, 3.065], "7": [-4.025, -0.696, 3.065], "9": [0.243, 5.261, -3.065], "10": [4.025, 0.696, -3.065], "12": [-0.243, 3.868, 3.065], "23": [4.512, -0.696, 3.065], "26": [-4.512, 0.696, -3.065], "38": [-4.269, -4.564, 0.0], "41": [0.0, 0.0, -6.13], "44": [0.0, 0.0, 0.0], "45": [0.0, 0.0, 6.13], "46": [-4.269, 4.564, 0.0], "54": [4.269, -4.564, 0.0], "62": [4.269, 4.564, 0.0], "65": [-0.732, -0.129, -3.065], "66": [-3.537, -4.694, -3.065], "68": [1.7, -6.431, -0.504], "69": [-1.7, -2.697, -6.634], "71": [2.569, -1.867, -5.627], "74": [2.569, -1.867, -0.504], "79": [3.537, -4.435, 3.065], "81": [-1.7, -2.697, 5.627], "83": [2.569, -1.867, 6.634], "84": [-1.7, -2.697, 0.504], "90": [-3.537, 4.435, -3.065], "92": [1.7, 2.697, -0.504], "97": [1.7, 2.697, -5.627], "99": [-2.569, 1.867, -6.634], "100": [0.732, 0.129, 3.065], "103": [3.537, 4.694, 3.065], "106": [-2.569, 1.867, 0.504], "108": [-1.7, 6.431, 0.504], "109": [1.7, 2.697, 6.634], "111": [-2.569, 1.867, 5.627], "114": [5.001, -4.694, -3.065], "122": [-5.969, -1.867, -0.504], "127": [-5.001, -4.435, 3.065], "132": [6.838, -2.697, 0.504], "138": [5.001, 4.435, -3.065], "140": [-6.838, 2.697, -0.504], "151": [-5.001, 4.694, 3.065], "154": [5.969, 1.867, 0.504]}, "barrier": {"S1": {"8d": 0.3152}, "S2": {"8d": 0.3062, "4c": 0.2859}, "S3": {"8d": 0.462, "4c": 0.4417}, "S4": {"8d": 0.298, "4c": 0.2777}, "S5": {"8d": 0.3103, "4c": 0.29}, "S6": {"8d": 0.434}, "L3": {"4c": 0.777}}, "cell": [17.076, 18.257, 24.521], "dsite": -0.0203}], "centralI": [65, 74, 84, 92, 100, 106]};
+const HC = {S1:"#7F77DD",S2:"#D85A30",S3:"#1D9E75",S4:"#0B0B0B",S5:"#A3A19C",S6:"#3B8BD4",L1:"#B07AA1",L2:"#8C6D31",L3:"#5E8C9A",L4:"#C9A227"};
+const EL = {Pb:{c:"#7F77DD",r:0.62},I:{c:"#D85A30",r:0.5},Cs:{c:"#1D9E75",r:0.42}};
+const KT = 8.617e-5*300, NU = 1e12;
+const site = {}, el = {}; D.atoms.forEach(a=>{site[a.k]=a.site; el[a.k]=a.el;});
+const centI = new Set(D.centralI);
+const fams = ["S1","S2","S3","S4","S5","S6","L1","L2","L3","L4"];
+const on = {}; fams.forEach(f=>on[f]=true);
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), stage = document.getElementById("stage"), tip = document.getElementById("tip");
+let si = 0, zoom = 1, R = rotFor("iso"), hoverHop = null, segs = [];
+const $ = id => document.getElementById(id);
+const sel = $("state"); D.states.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s.name;sel.appendChild(o);});
+function mat(ax,ang){const c=Math.cos(ang),s=Math.sin(ang);return ax==="x"?[[1,0,0],[0,c,-s],[0,s,c]]:ax==="y"?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]];}
+function mul(A,B){return A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));}
+function rotFor(v){ // rows: screen x, screen y(up), depth(toward viewer)
+ if(v==="a") return [[0,1,0],[0,0,1],[1,0,0]];
+ if(v==="b") return [[1,0,0],[0,0,1],[0,-1,0]];
+ if(v==="c") return [[1,0,0],[0,1,0],[0,0,1]];
+ return mul(mul(mat("x",-1.15),mat("z",-0.6)),[[1,0,0],[0,1,0],[0,0,1]]);}
+function proj(p){return [R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2], R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2], R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2]];}
+function rates(st,h,i,j){const b=st.barrier[h]; if(!b) return null; return {from_i:b[site[i]], from_j:b[site[j]]};}
+function visible(h){ if(!on[h.h]) return false; if(h.h[0]==="L") return $("longh").checked; return h.edge || $("outer").checked; }
+function buildFam(){
+ const st=D.states[si], f=$("fam"); f.innerHTML="";
+ fams.forEach(k=>{ const b=st.barrier[k];
+  const lab=document.createElement("label"); const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=on[k];
+  cb.onchange=()=>{on[k]=cb.checked;draw();}; lab.append(cb); const sw=document.createElement("span"); sw.className="sw"; sw.style.background=HC[k]; lab.append(sw);
+  f.append(lab); const nm=document.createElement("span"); nm.textContent=k; f.append(nm);
+  const ea=document.createElement("span"); ea.className="ea";
+  ea.textContent = b ? Object.keys(b).sort().reverse().map(t=>b[t].toFixed(3)).join(" / ") : "not computed"; f.append(ea);});
+ const nt = st.normal ? "Film normal: "+st.normal+" (dashed arrow). Cell "+st.cell.join(" × ")+" Å." : "Cell "+st.cell.join(" × ")+" Å.";
+ $("stnote").textContent = nt + " E(8d) − E(4c) = "+(st.dsite*1000).toFixed(1)+" meV.";}
+function resize(){const r=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1; cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); draw();}
+const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
+function css(v){probe.style.color="var("+v+")";return getComputedStyle(probe).color;}
+function draw(){
+ const st=D.states[si], W=stage.clientWidth, H=stage.clientHeight, S=Math.min(W,H)/17*zoom, cx=W/2, cy=H/2;
+ const P={}; for(const k in st.pos) P[k]=proj(st.pos[k]);
+ const sc=p=>[cx+p[0]*S, cy-p[1]*S];
+ ctx.fillStyle=css("--bg"); ctx.fillRect(0,0,W,H);
+ const items=[]; segs=[];
+ const showCs=$("cs").checked;
+ for(const k in P){ if(el[k]==="Cs"&&!showCs) continue; if(el[k]==="Pb"&&+k!==D.center) continue; if(el[k]==="I"&&!centI.has(+k)){ const used=D.hops.some(h=>visible(h)&&(h.i==k||h.j==k)); if(!used) continue; }
+  items.push({z:P[k][2],t:"atom",k}); }
+ if($("bonds").checked) D.centralI.forEach(k=>items.push({z:(P[k][2]+P[D.center][2])/2-0.01,t:"bond",a:D.center,b:k}));
+ D.hops.forEach(h=>{ if(visible(h)) items.push({z:(P[h.i][2]+P[h.j][2])/2+0.02,t:"hop",h}); });
+ items.sort((x,y)=>x.z-y.z);
+ const zr=items.length?[Math.min(...items.map(i=>i.z)),Math.max(...items.map(i=>i.z))]:[0,1];
+ const fade=z=>0.45+0.55*(z-zr[0])/((zr[1]-zr[0])||1);
+ const maxRate = Math.max(...Object.values(st.barrier).flatMap(b=>Object.values(b)).map(e=>Math.exp(-e/KT)));
+ const labels=[];
+ items.forEach(it=>{
+  if(it.t==="atom"){ const e=EL[el[it.k]], p=sc(P[it.k]), r=e.r*S*0.8;
+   ctx.globalAlpha=fade(it.z); const g=ctx.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);
+   g.addColorStop(0,"#fff"); g.addColorStop(.35,e.c); g.addColorStop(1,e.c); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,7); ctx.fill();
+   if(+it.k===D.vacancy){ctx.globalAlpha=1;ctx.strokeStyle=css("--fg");ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p[0],p[1],r+4,0,7);ctx.stroke();ctx.setLineDash([]);}
+   if(el[it.k]==="I"&&$("lab").checked) labels.push({x:p[0],y:p[1]+r+9,s:site[it.k],c:css("--mut"),f:"10px"});
+   ctx.globalAlpha=1; }
+  else if(it.t==="bond"){ const a=sc(P[it.a]),b=sc(P[it.b]); ctx.globalAlpha=.6; ctx.strokeStyle="#888780"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.globalAlpha=1; }
+  else { const h=it.h, a=sc(P[h.i]), b=sc(P[h.j]), rr=rates(st,h.h,h.i,h.j);
+   let w=1.5; if(rr){ const rt=Math.max(Math.exp(-rr.from_i/KT),Math.exp(-rr.from_j/KT)); w=1.2+9*Math.sqrt(rt/maxRate); }
+   ctx.globalAlpha = h.edge||h.h[0]==="L" ? Math.max(.55,fade(it.z)) : .35;
+   ctx.strokeStyle=HC[h.h]; ctx.lineWidth=(hoverHop===h)?w+3:w; ctx.lineCap="round";
+   if(h.h[0]==="L"||!rr) ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+   segs.push({h,a,b});
+   if($("lab").checked && (h.edge||h.h[0]==="L")) labels.push({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,s:h.h,c:HC[h.h],f:"bold 11px",box:true}); }
+ });
+ labels.forEach(l=>{ ctx.font=l.f+" Inter,DejaVu Sans,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(l.box){const w=ctx.measureText(l.s).width+6; ctx.fillStyle=css("--bg"); ctx.globalAlpha=.85; ctx.fillRect(l.x-w/2,l.y-8,w,16); ctx.globalAlpha=1;}
+  ctx.fillStyle=l.c; ctx.fillText(l.s,l.x,l.y); });
+ // axis triad
+ const o=[46,H-46], L=30; ctx.font="bold 12px Inter,DejaVu Sans,sans-serif";
+ [["a",[1,0,0]],["b",[0,1,0]],["c",[0,0,1]]].forEach(([n,v])=>{ const p=proj(v); const e=[o[0]+p[0]*L,o[1]-p[1]*L];
+  const isN = st.normal===n; ctx.strokeStyle=isN?"#D85A30":css("--mut"); ctx.lineWidth=isN?2.5:1.5; if(isN) ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(...o); ctx.lineTo(...e); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=isN?"#D85A30":css("--fg"); ctx.fillText(n, o[0]+p[0]*(L+11), o[1]-p[1]*(L+11)); });
+ if(st.normal){ctx.fillStyle="#D85A30";ctx.font="11px Inter,DejaVu Sans,sans-serif";ctx.textAlign="left";ctx.fillText("film normal = "+st.normal,14,16);}
+}
+function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+let drag=null; const pts=new Map(); let pinch0=null;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];cv.style.cursor="grabbing";
+ if(pts.size===2){const [p,q]=[...pts.values()];pinch0=[Math.hypot(p[0]-q[0],p[1]-q[1]),zoom];}});
+cv.addEventListener("pointermove",e=>{
+ const r=cv.getBoundingClientRect();
+ if(pts.has(e.pointerId)) pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2&&pinch0){const [p,q]=[...pts.values()];zoom=Math.min(4,Math.max(.5,pinch0[1]*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch0[0]));draw();return;}
+ if(drag&&pts.size===1){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];R=mul(mul(mat("x",-dy*0.01),mat("y",dx*0.01)),R);draw();return;}
+ const p=[e.clientX-r.left,e.clientY-r.top]; let best=null,bd=7;
+ segs.forEach(s=>{const d=distSeg(p,s.a,s.b);if(d<bd){bd=d;best=s.h;}});
+ if(best!==hoverHop){hoverHop=best;draw();}
+ if(best){const st=D.states[si],b=st.barrier[best.h];
+  const ln=Math.hypot(...st.pos[best.i].map((v,k)=>v-st.pos[best.j][k]));
+  tip.innerHTML="<b style='color:"+HC[best.h]+"'>"+best.h+"</b> · "+site[best.i]+"–"+site[best.j]+" · "+ln.toFixed(2)+" Å"+
+   (b?"<br>"+Object.keys(b).sort().reverse().map(t=>"from "+t+": "+b[t].toFixed(3)+" eV").join("<br>"):"<br>barrier not computed")+
+   (best.edge||best.h[0]==="L"?"":"<br><i>edge of a neighbouring octahedron</i>");
+  tip.style.display="block"; tip.style.left=Math.min(p[0]+12,r.width-250)+"px"; tip.style.top=(p[1]+12)+"px";} else tip.style.display="none";});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;if(!pts.size){drag=null;cv.style.cursor="grab";}};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("pointerleave",()=>{tip.style.display="none";});
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.min(4,Math.max(.5,zoom*Math.exp(-e.deltaY*0.001)));draw();},{passive:false});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{R=rotFor(b.dataset.v);draw();});
+sel.onchange=()=>{si=+sel.value;buildFam();draw();};
+["outer","longh","bonds","cs","lab"].forEach(id=>$(id).onchange=draw);
+$("dark").onchange=()=>{document.documentElement.dataset.theme=$("dark").checked?"dark":"light";draw();};
+new ResizeObserver(resize).observe(stage); buildFam(); resize();
+}
+</script>
+</body>
+</html>
