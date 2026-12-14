@@ -1,0 +1,16 @@
+# E8d-E4c (meV, eFNV DFT) vs differences 8d - 4c of: Madelung cost of removing I- (eV, unscreened point charges),
+# mean distance to 4 nearest Cs (A), mean Pb-I bond (A); then outward relaxation of the 2 Pb next to the vacancy (A)
+# plane  eps   dE_DFT  dphi(eV)  d_Cs(8d) d_Cs(4c)  dd_Cs   l_Pb(8d) l_Pb(4c)  dl_Pb   Pb relax 4c / 8d
+(001)      -2    -8.8   +0.053   4.445   4.317   +0.128   3.1470  3.1916  -0.0446   0.302 / 0.142
+(001)      -1    -4.3   -0.015   4.447   4.363   +0.084   3.1669  3.1774  -0.0106   nan / 0.190
+unstrained +0    +0.9   -0.050   4.445   4.414   +0.031   3.1830  3.1688  +0.0143   0.217 / nan
+(001)      +1    -6.5   -0.118   4.450   4.461   -0.011   3.2036  3.1582  +0.0454   nan / 0.286
+(001)      +2   -20.3   -0.157   4.451   4.510   -0.059   3.2217  3.1540  +0.0677   0.175 / 0.333
+(100)      -2   +19.6   -0.079   4.400   4.439   -0.039   3.1841  3.1404  +0.0437   0.129 / 0.256
+(100)      -1   +10.8   -0.061   4.423   4.427   -0.004   3.1826  3.1535  +0.0290   0.188 / 0.242
+(100)      +1   -17.8   -0.056   4.471   4.400   +0.072   3.1843  3.1844  -0.0002   0.270 / 0.234
+(100)      +2   -47.4   -0.028   4.495   4.393   +0.102   3.1850  3.2088  -0.0238   0.302 / 0.228
+
+# Pearson r with dE_DFT (n = 9):  dphi -0.06   dd_Cs -0.45   dl_Pb +0.37
+# (100) only + unstrained (n = 5):  dphi -0.91   dd_Cs -0.96   dl_Pb +0.99
+# (001) only + unstrained (n = 5):  dphi +0.49   dd_Cs +0.50   dl_Pb -0.47
