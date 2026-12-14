@@ -21,6 +21,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
 HC = {"S1": "#7F77DD", "S2": "#D85A30", "S3": "#1D9E75", "S4": "#0B0B0B", "S5": "#A3A19C", "S6": "#3B8BD4"}
 PB, I_C, CS, BOND, MUT = "#7F77DD", "#D85A30", "#1D9E75", "#888780", "#52514E"
 CENTER, VAC, WIN = 44, 74, 11.0
+HOP_LABELS = False   # colour alone identifies the hop family
 
 p0 = read(ROOT / "vasp/02_pristine/POSCAR", format="vasp")
 types = site_types(p0)
@@ -82,7 +83,7 @@ for kp, rp, lig in octs:
             ax.plot([ri[0], rj[0]], [ri[1], rj[1]], color=HC[h], lw=2.4 if central else 1.4,
                     alpha=a_, zorder=3 if central else 2, solid_capstyle="round",
                     ls=(0, (3, 1.6)) if below else "-")
-            if central:
+            if central and HOP_LABELS:
                 # label 60 % of the way out from the apical (4c) end so the labels spread
                 a4, b4 = (ri, rj) if types[i] == "4c" else (rj, ri)
                 m = a4 + 0.6 * (b4 - a4) if types[i] != types[j] else (ri + rj) / 2
