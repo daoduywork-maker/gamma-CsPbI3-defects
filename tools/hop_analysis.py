@@ -162,4 +162,17 @@ for k, nm in enumerate(names):
         per.append("%s %+.2f" % (h, np.corrcoef(A[sel, 0], A[sel, k + 1])[0, 1]))
     rows.append("%-16s all %+.2f | %s" % (nm, r_all, "  ".join(per)))
 open("vasp/06_strain/hop_analysis.txt", "w").write("\n".join(rows) + "\n")
+# data for tools/plot_mechanism.py
+import json
+J = {"control": {}, "f8d": {}, "desc": [[x[0], x[1], x[5]] for x in data], "desc_keys": []}
+for key in SETS:
+    d0, pi, B = run(key)
+    J["f8d"]["%s %+.1f" % key] = float(sum(p for p, t in zip(pi, stypes) if t == "8d"))
+    J["control"]["%s %+.1f" % key] = {}
+    for f in ("S1", "S2", "S4", "S5"):
+        h = 0.002
+        dp, _, _ = run(key, bar={f: B[f] + h}); dm, _, _ = run(key, bar={f: B[f] - h})
+        J["control"]["%s %+.1f" % key][f] = list(map(float, -KT * (np.log(dp) - np.log(dm)) / (2 * h)))
+J["desc_keys"] = [["%s %+.1f" % k, h] for k in sorted(SETS) if k != ("100", 0.0) for h in HOP_END]
+json.dump(J, open("vasp/06_strain/hop_analysis.json", "w"), indent=1)
 print("\n".join(rows))
