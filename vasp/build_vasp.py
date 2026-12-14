@@ -30,6 +30,8 @@ Subcommands (run from the project root; the cluster has no Python):
              python3 vasp/build_vasp.py delta_clamp
   mlff         step 13: bulk MLFF training inputs (round 1 pristine, round 2 V_I+)
              python3 vasp/build_vasp.py mlff
+  strain010    step 6: gamma (010) E(b) scans at +-1, +-2 % (third strain plane)
+             python3 vasp/build_vasp.py strain010
   strain2      step 6: +-2 % scans of gamma (001), gamma (100) and delta (ab, ac, bc)
              python3 vasp/build_vasp.py strain2
   strain_delta step 6: delta cells, same strains on each of its three planes, E(x) scans
@@ -788,7 +790,7 @@ def cmd_mlff(a):
     r1, r2a, r2b = [], [], []      # name, atoms, k, T0, T1, nsw, isif, charge
     r1 += [("a1_gamma", g80, Kg, 100, 400, 3000, 3, 0),
            ("a2_delta", d80, Kd, 100, 700, 2000, 3, 0),
-           ("a3_gamma_hot", g80, Kg, 180, 700, 3000, 3, 0)   # 180 K: a1 stopped early at step ~1014, target 201 K (9 Dec)]
+           ("a3_gamma_hot", g80, Kg, 180, 700, 3000, 3, 0)]   # a3 from 180 K: a1 stopped early at step ~1014, target 201 K (9 Dec)
     for pl, tag in (("001", "b1"), ("100", "b2")):
         for e in (-2.0, -1.0, 1.0, 2.0):
             r1.append(("%s_g%s_%s%d" % (tag, pl, "m" if e < 0 else "p", abs(e)), _scale(g80, strain_factors(pl, e)), Kg, 200, 550, 600, 2, 0))
@@ -918,6 +920,38 @@ def cmd_strain100(a):
                   ("IBRION", 2, "conjugate gradient"), ("ISIF", 2, "fixed cell"),
                   ("NSW", 100, ""), ("EDIFFG", EDIFFG, "eV/A")] + para_tags(10, 4))
         rows.append("eps %+.1f%%: b %.4f, c %.4f A" % (e, b0 * (1 + e / 100), c0 * (1 + e / 100)))
+    open(os.path.join(out, "report.txt"), "w").write("\n".join(rows) + "\n")
+    print("\n".join(rows))
+
+
+def cmd_strain010(a):
+    """Gamma unit cells strained on the (010) plane (a, c in-plane, b free), the third plane, to match
+    the three planes of Smolders et al. 2024. b scanned in a +-2 % window (0.5 % steps) around an
+    estimated minimum (Poisson ratio as on (100): -1.65 % per % of strain). Atoms relaxed at fixed cell.
+    Folders: vasp/06_strain/p010/unit/eps<e>/b<db>/; chains file vasp/chains_p010.txt (4 chains)."""
+    unit = sort_atoms(read(a.unit, format="vasp"))
+    a0, b0, c0 = unit.cell.lengths()
+    out = os.path.join(HERE, "06_strain", "p010", "unit")
+    rows, dirs = ["(010) strain: a, c fixed at (1+eps), b scanned; unit %s" % a.unit, ""], []
+    for e in (a.eps or (-2.0, -1.0, 1.0, 2.0)):
+        ctr = round(-1.65 * e, 1)
+        for w in (-2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0):
+            db = round(ctr + w, 2)
+            at = unit.copy()
+            at.set_cell(np.diag([a0 * (1 + e / 100), b0 * (1 + db / 100), c0 * (1 + e / 100)]), scale_atoms=True)
+            d = os.path.join(out, "eps%+.1f" % e, "b%+.2f" % db)
+            os.makedirs(d, exist_ok=True)
+            write_poscar(os.path.join(d, "POSCAR"), at, "gamma unit cell, (010) strain")
+            write_kpoints(os.path.join(d, "KPOINTS"), K_UNIT)
+            incar(os.path.join(d, "INCAR"), "gamma unit cell, (010) strain %+.1f%%, b %+.2f%%" % (e, db),
+                  base_tags(".FALSE.") + ["Relaxation: atoms only, cell fixed (E(b) scan)",
+                  ("IBRION", 2, "conjugate gradient"), ("ISIF", 2, "fixed cell"),
+                  ("NSW", 100, ""), ("EDIFFG", EDIFFG, "eV/A")] + para_tags(10, 4))
+            dirs.append(os.path.relpath(d, HERE))
+        rows.append("eps %+.1f%%: a %.4f, c %.4f A; b window centred at %+.1f%%" % (e, a0 * (1 + e / 100), c0 * (1 + e / 100), ctr))
+    ch = [dirs[i::4] for i in range(4)]
+    open(os.path.join(HERE, "chains_p010.txt"), "w").write("\n".join(" ".join(c) for c in ch) + "\n")
+    rows.append("%d runs, chains %s -> vasp/chains_p010.txt" % (len(dirs), [len(c) for c in ch]))
     open(os.path.join(out, "report.txt"), "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
 
@@ -1090,6 +1124,10 @@ def main():
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--cell", default=os.path.join(HERE, "05_reference_phases", "delta_CsPbI3", "CONTCAR"))
     p.set_defaults(func=cmd_mlff)
+    p = sub.add_parser("strain010")
+    p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
+    p.add_argument("--eps", type=float, nargs="*")
+    p.set_defaults(func=cmd_strain010)
     p = sub.add_parser("strain100")
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")

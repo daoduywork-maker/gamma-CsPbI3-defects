@@ -1,0 +1,7 @@
+(010) strain: a, c fixed at (1+eps), b scanned; unit /sessions/rcw-01agsrws61gtwqgqwxt4bd4a/mnt/Project-1/vasp/01_unitcell/relax/CONTCAR
+
+eps -2.0%: a 8.2031, c 12.1540 A; b window centred at +3.3%
+eps -1.0%: a 8.2868, c 12.2780 A; b window centred at +1.6%
+eps +1.0%: a 8.4542, c 12.5260 A; b window centred at -1.6%
+eps +2.0%: a 8.5379, c 12.6501 A; b window centred at -3.3%
+36 runs, chains [9, 9, 9, 9] -> vasp/chains_p010.txt
