@@ -96,8 +96,83 @@ The strained supercells were built from the relaxed perfect and vacancy supercel
 The harmonic vibrational free energies of the $\gamma$ and $\delta$ phases at 0 and $\pm1$\% strain on the (001) plane were calculated by the finite-displacement method using phonopy \cite{Togo2015}. The calculations used displacements of 0.01~\AA{} in an 80-atom $\gamma$ supercell ($2\times2\times1$, 17 displacements) and a 120-atom $\delta$ supercell ($3\times2\times1$, 20 displacements), with the coherently strained $\delta$ cell on the plane of lowest energy. The structures were relaxed to forces below 0.001~eV/\AA{} before the displacements, and the force calculations used an electronic criterion of $10^{-8}$~eV. The free energies were integrated on $q$-point meshes of $12\times12\times8$ ($\gamma$) and $20\times10\times6$ ($\delta$). At atmospheric pressure, the $p\Delta V$ term is below 0.01~meV per formula unit, so the Helmholtz free energy equals the Gibbs free energy within the accuracy of the calculations.
 
 % =====================================================================
-% \section{Results and Discussion}   % next draft
-% \section{Conclusions}              % next draft
+% =====================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Vacancy sites and charge state}
+\label{sec:sites}
+
+The PbI$_6$ octahedra in $\gamma$-CsPbI$_3$ tilt about all three axes, and the long $c$ axis contains two layers of octahedra (Fig.~\ref{fig:structure}a). The unit cell has 12 iodine sites of two types. The four apical (4c) sites link the octahedra along $c$, whereas the eight equatorial (8d) sites link the octahedra within the $ab$ plane.
+
+The positive vacancy showed no site preference in the unstrained crystal, with the 8d site only 0.9~meV higher than the 4c site. Two thirds of the iodine sites are equatorial, so 67\% of the vacancies occupied 8d sites at 300~K. The neutral vacancy preferred the 4c site by 34~meV without SOC, but the difference fell to 1~meV after a relaxation with SOC, because the extra electron of the neutral vacancy occupied the Pb 6p conduction band.
+
+The $(+/0)$ transition level lay 1.56~eV above the PBEsol VBM. With the HSE06+SOC band edges, which gave a band gap of 1.26~eV, the transition level lay 0.44~eV above the conduction band minimum (Fig.~\ref{fig:formation}a). The iodine vacancy was therefore positively charged for every Fermi level in the band gap, and all the following results refer to $V_\mathrm{I}^{+}$. In the iodine-rich limit, the formation energy of $V_\mathrm{I}^{+}$ with the Fermi level at the VBM was 0.627~eV. In the iodine-poor limit, the formation energy was negative for Fermi levels within 0.33~eV of the VBM, so the vacancy forms spontaneously under iodine-poor conditions when the Fermi level lies near the VBM.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.42\textwidth]{../assets/gamma_CsPbI3_lattice_tilted_octahedra.png}\hfill
+  \includegraphics[width=0.55\textwidth]{../assets/octahedra_hops_c_layer.png}
+  \caption{Structure and vacancy hops of $\gamma$-CsPbI$_3$. (a) Unit cell with tilted PbI$_6$ octahedra and the apical (4c) and equatorial (8d) iodine sites. (b) One octahedral layer viewed along $c$, with the six short hops (S1--S6) of the central octahedron in color and the same hops of the neighboring octahedra faded. Solid edges end at the apical site above the Pb atom and dashed edges at the apical site below it.}
+  \label{fig:structure}
+\end{figure}
+
+\subsection{Formation energy under strain}
+\label{sec:formation}
+
+Tension lowered the formation energy of $V_\mathrm{I}^{+}$ on both planes, whereas compression changed the formation energy little (Fig.~\ref{fig:formation}b). On the (001) plane, the formation energy fell from 0.627~eV without strain to 0.580~eV at $+1$\% and 0.535~eV at $+2$\%. On the (100) plane, the formation energy fell to 0.593~eV at $+1$\% and 0.516~eV at $+2$\%, so the decrease between $+1$ and $+2$\% was 0.077~eV, compared with 0.045~eV on the (001) plane. Compression raised the formation energy to 0.655~eV at $-1$\% on the (001) plane and 0.646~eV on the (100) plane, and a further compression to $-2$\% changed these values by less than 5~meV.
+
+The equilibrium vacancy concentration scales with $\exp(-E_f/k_BT)$. At 300~K, a tension of 2\% therefore raises the vacancy concentration 35-fold on the (001) plane and 73-fold on the (100) plane. The tensile strain of 1\% that remains in clamped films \cite{Steele2019} raises the concentration fourfold on the (100) plane and sixfold on the (001) plane.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.42\textwidth]{../assets/formation_energy_prelim.png}\hfill
+  \includegraphics[width=0.55\textwidth]{../assets/ef_strain.png}
+  \caption{Formation energy of the iodine vacancy. (a) Formation energy as a function of the Fermi level in the iodine-rich and iodine-poor limits. (b) Formation energy of $V_\mathrm{I}^{+}$ on the 4c and 8d sites with the Fermi level at the VBM as a function of biaxial strain on the (001) and (100) planes. \todo{Update (a) to the HSE06+SOC band edges and (b) to $\pm2$\% and (010).}}
+  \label{fig:formation}
+\end{figure}
+
+\subsection{Hop network and diffusivity without strain}
+\label{sec:hops}
+
+The 10 symmetry-distinct hops shorter than 6.1~\AA{} consist of six short hops along octahedral edges (S1--S6, 4.40--4.60~\AA) and four long hops between octahedra (L1--L4, 4.78--5.98~\AA). Two short hops join two 8d sites. S1 runs almost along $a$, with direction cosines of 0.95, 0.23 and 0.21 along $a$, $b$ and $c$, and S6 runs along $b$. The other four short hops (S2--S5) join a 4c and an 8d site and have components along all three axes. Among the long hops, L2 runs along $c$ between two 8d sites and L3 joins two 4c sites in the $ab$ plane.
+
+The barriers of the four fastest hops lay within 23~meV of one another (Fig.~S1). S4 had a barrier of 0.325~eV, S2 0.326~eV, S1 0.345~eV and S5 0.348~eV. The barriers of S6 (0.434~eV), S3 (0.461~eV) and L3 (0.777~eV) were higher. The iodide in every short hop moved along an octahedral edge and passed between the Pb atom shared by the two sites and two Cs atoms.
+
+The vacancy diffusivity at 300~K was $3.07\times10^{-9}$~cm$^2$/s along $a$, $2.59\times10^{-9}$~cm$^2$/s along $b$ and $4.07\times10^{-9}$~cm$^2$/s along $c$. The effective activation energies from 250 to 400~K were 0.345~eV along $a$, 0.332~eV along $b$ and 0.338~eV along $c$. Each component depended on a different pair of hops. The degree of rate control $X = -k_BT\,\partial\ln D_{\alpha\alpha}/\partial E_a$ of S1 was 0.60 for $D_{aa}$, and S5 accounted for most of the remainder (0.27). S2 (0.53) and S4 (0.36) controlled $D_{bb}$, whereas $D_{cc}$ depended on S5 (0.43), S2 (0.22) and S4 (0.22) together. The small spread of the barriers made the tensor sensitive to small barrier changes. Raising the barriers of S2 and S4 by 0.02~eV halved $D_{bb}$ and lowered $D_{cc}$ by 31\%. The three slow hops contributed little, and removing S3, S6 and L3 changed every component by less than 3\%.
+
+\subsection{Diffusivity under strain}
+\label{sec:switch}
+\todo{Next draft. (001) versus (100): tensors at $\pm1$ and $\pm2$\%, film-frame ratio $R$, Fig.~3.}
+
+\subsection{Mechanism of the switch}
+\label{sec:mechanism}
+\todo{Next draft. Site occupation, S1 and S4 barriers, degree of rate control, bond stretch versus octahedral tilt, Figs.~4 and 5.}
+
+\subsection{Window size and hop barriers}
+\label{sec:window}
+\todo{Next draft. Critical radius within and across hop families, comparison with the pooled fit of \citet{Smolders2024}.}
+
+\subsection{Strain on the (010) plane}
+\label{sec:p010}
+\todo{Placeholder. Unit-cell scan done ($b^\ast = +1.86$, $+1.01$, $-0.81$, $-1.78$\% at $\varepsilon = -2$, $-1$, $+1$, $+2$\%). Supercells (job 218782) and NEBs including S6 pending.}
+
+\subsection{Comparison with CsPbBr$_3$}
+\label{sec:smolders}
+\todo{Next draft. Check the axis mapping (long axis $b$ in \citet{Smolders2024}, $c$ here) first.}
+
+\subsection{Phase stability on the same strain scale}
+\label{sec:phase}
+\todo{Next draft. $\gamma$--$\delta$ gap (coherent, incoherent), vibrational free energy, $\delta$ on the clamped film (36.6--52.6~meV per formula unit penalty, still 45~meV per formula unit below clamped $\gamma$), Fig.~6.}
+
+\subsection{Implications for films}
+\label{sec:implications}
+\todo{Next draft. Random-walk diffusivity versus drift, Einstein relation, film orientation.}
+
+% =====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+\todo{Next draft.}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
