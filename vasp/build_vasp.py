@@ -1088,6 +1088,45 @@ def cmd_strain_super100(a):
     open(os.path.join(HERE, "06_strain", "p100", "super", rname), "w").write("\n".join(rows) + "\n")
     print("\n".join(rows))
 
+
+P010_DB = {-2.0: 1.855, -1.0: 1.005, 0.0: 0.119, 1.0: -0.807, 2.0: -1.775}   # % fitted b-minimum of the (010) E(b) scans (15 Dec); 0 from a quadratic through the four
+
+
+def cmd_strain_super010(a):
+    """Strained 160-atom supercells for (010) biaxial strain: a and c scaled by (1+eps),
+    b by (1+db*(eps))/(1+db*(0)) from the (010) E(b) fit (P010_DB). Same sources as
+    strain_super. Folders: vasp/06_strain/p010/super/eps<e>/... and chains_p010_super.txt
+    (4 chains of 3 cells, one cell per node at a time)."""
+    src = {"pristine": "02_pristine/POSCAR",
+           "q+1/vac_I_apical": "03_vacancies/q+1/vac_I_apical/CONTCAR",
+           "q+1/vac_I_equatorial": "03_vacancies/q+1/vac_I_equatorial/CONTCAR"}
+    rows = ["(010) strained supercells; b factor = (1+db*(eps))/(1+db*(0)), db*(0) = %+.3f%%" % P010_DB[0.0], ""]
+    dirs = []
+    for e in (a.eps or (-2.0, -1.0, 1.0, 2.0)):
+        fb = (1 + P010_DB[e] / 100) / (1 + P010_DB[0.0] / 100)
+        for name, rel in src.items():
+            at = read(os.path.join(HERE, rel), format="vasp")
+            L = at.cell.lengths()
+            at.set_cell(np.diag([L[0] * (1 + e / 100), L[1] * fb, L[2] * (1 + e / 100)]), scale_atoms=True)
+            d = os.path.join(HERE, "06_strain", "p010", "super", "eps%+.1f" % e, name)
+            os.makedirs(d, exist_ok=True)
+            write_poscar(os.path.join(d, "POSCAR"), at, "(010) strained supercell")
+            sd = os.path.dirname(os.path.join(HERE, rel))
+            open(os.path.join(d, "KPOINTS"), "w").write(open(os.path.join(sd, "KPOINTS")).read())
+            first, rest = open(os.path.join(sd, "INCAR")).read().split("\n", 1)
+            open(os.path.join(d, "INCAR"), "w").write("%s, (010) biaxial strain %+.1f%%\n%s" % (first, e, rest))
+            rows.append("eps %+.1f%%  %-22s cell %.4f %.4f %.4f A" % (e, name, *at.cell.lengths()))
+            dirs.append(os.path.relpath(d, HERE))
+    # vacancies first in each chain (longest), one perfect cell last
+    vac = [d for d in dirs if "q+1" in d]; per = [d for d in dirs if "pristine" in d]
+    chains = [vac[i::4] for i in range(4)]
+    for i, d in enumerate(per):
+        chains[i % 4].append(d)
+    open(os.path.join(HERE, "chains_p010_super.txt"), "w").write("\n".join(" ".join(c) for c in chains) + "\n")
+    open(os.path.join(HERE, "06_strain", "p010", "super", "report.txt"), "w").write("\n".join(rows) + "\n")
+    print("\n".join(rows)); print("chains:", [len(c) for c in chains])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1128,6 +1167,9 @@ def main():
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")
     p.set_defaults(func=cmd_strain010)
+    p = sub.add_parser("strain_super010")
+    p.add_argument("--eps", type=float, nargs="*")
+    p.set_defaults(func=cmd_strain_super010)
     p = sub.add_parser("strain100")
     p.add_argument("--unit", default=os.path.join(HERE, "01_unitcell", "relax", "CONTCAR"))
     p.add_argument("--eps", type=float, nargs="*")

@@ -1,0 +1,14 @@
+(010) strained supercells; b factor = (1+db*(eps))/(1+db*(0)), db*(0) = +0.119%
+
+eps -2.0%  pristine               cell 16.4061 18.2098 24.3080 A
+eps -2.0%  q+1/vac_I_apical       cell 16.4061 18.2098 24.3080 A
+eps -2.0%  q+1/vac_I_equatorial   cell 16.4061 18.2098 24.3080 A
+eps -1.0%  pristine               cell 16.5736 18.0578 24.5560 A
+eps -1.0%  q+1/vac_I_apical       cell 16.5736 18.0578 24.5560 A
+eps -1.0%  q+1/vac_I_equatorial   cell 16.5736 18.0578 24.5560 A
+eps +1.0%  pristine               cell 16.9084 17.7339 25.0521 A
+eps +1.0%  q+1/vac_I_apical       cell 16.9084 17.7339 25.0521 A
+eps +1.0%  q+1/vac_I_equatorial   cell 16.9084 17.7339 25.0521 A
+eps +2.0%  pristine               cell 17.0758 17.5608 25.3001 A
+eps +2.0%  q+1/vac_I_apical       cell 17.0758 17.5608 25.3001 A
+eps +2.0%  q+1/vac_I_equatorial   cell 17.0758 17.5608 25.3001 A

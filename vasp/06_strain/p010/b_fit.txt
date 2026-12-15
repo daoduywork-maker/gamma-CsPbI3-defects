@@ -1,0 +1,6 @@
+# (010) unit-cell scan: a, c fixed at (1+eps); b relaxed by an E(b) fit (cubic through the 5 points nearest the minimum)
+# eps(%)  b_min(% vs unstrained)  E_min(eV/20 at)  points  min_bracketed  poisson-like ratio -db/eps
+-2.0   +1.855   -60.742142   9   True   0.93
+-1.0   +1.005   -60.780216   9   True   1.00
++1.0   -0.807   -60.775180   9   True   0.81
++2.0   -1.775   -60.735201   9   True   0.89

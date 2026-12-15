@@ -1,0 +1,4 @@
+06_strain/p010/super/eps-2.0/q+1/vac_I_apical 06_strain/p010/super/eps+1.0/q+1/vac_I_apical 06_strain/p010/super/eps-2.0/pristine
+06_strain/p010/super/eps-2.0/q+1/vac_I_equatorial 06_strain/p010/super/eps+1.0/q+1/vac_I_equatorial 06_strain/p010/super/eps-1.0/pristine
+06_strain/p010/super/eps-1.0/q+1/vac_I_apical 06_strain/p010/super/eps+2.0/q+1/vac_I_apical 06_strain/p010/super/eps+1.0/pristine
+06_strain/p010/super/eps-1.0/q+1/vac_I_equatorial 06_strain/p010/super/eps+2.0/q+1/vac_I_equatorial 06_strain/p010/super/eps+2.0/pristine
