@@ -1,0 +1,14 @@
+SYSTEM = MLFF refit of the round-2a training set (fast prediction force field ML_FFN)
+ML_LMLFF = .TRUE.
+ML_MODE  = refit           ! read ML_AB, refit, write ML_FFN; no DFT
+ML_MCONF = 1300            ! training set has 1187 structures
+ML_MB    = 2000            ! same as training
+ISYM     = 0
+IBRION   = 0
+NSW      = 1
+POTIM    = 0.1
+TEBEG    = 1
+MDALGO   = 0
+NELECT   = 696             ! same cell as c3 (79 atoms, V_I+)
+ENCUT    = 500
+GGA      = PS

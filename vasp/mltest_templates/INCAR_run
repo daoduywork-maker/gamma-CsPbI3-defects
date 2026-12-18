@@ -1,0 +1,12 @@
+SYSTEM = MLFF single point on a converged DFT NEB image (energy and forces of the initial geometry, step 1)
+ML_LMLFF = .TRUE.
+ML_MODE  = run             ! prediction only, ML_FF from 14_mltest/refit/ML_FFN
+ISYM     = 0
+IBRION   = 0               ! one MD step; step 1 energy and forces belong to the input geometry
+NSW      = 1
+POTIM    = 0.1
+TEBEG    = 1
+MDALGO   = 0
+NELECT   = 1400
+ENCUT    = 500
+GGA      = PS
