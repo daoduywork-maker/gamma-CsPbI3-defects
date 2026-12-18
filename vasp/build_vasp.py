@@ -807,7 +807,9 @@ def cmd_mlff(a):
         hd = os.path.join(HERE, "04_bulk_neb", "q+1", h)
         E = {int(l.split()[0]): float(l.split()[1]) for l in open(os.path.join(hd, "neb_data.txt")) if l[0] != "#"}
         top = max((i for i in E if 0 < i < max(E)), key=lambda i: E[i])
-        saddle[h] = (top, read(os.path.join(hd, "%02d" % top, "CONTCAR"), format="vasp"))
+        img = read(os.path.join(hd, "%02d" % top, "CONTCAR"), format="vasp")
+        img.arrays.pop("momenta", None)   # VTST NEB CONTCARs carry NaN velocities; MD would start from NaN
+        saddle[h] = (top, img)
         r2b.append(("d1_saddle_%s" % h, saddle[h][1], K160, 150, 150, 100, 2, 1))
     for e in (-1.0, 1.0):
         for h in ("S1", "S2", "S4", "S5"):
