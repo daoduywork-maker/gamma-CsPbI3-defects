@@ -38,5 +38,6 @@ for e in -2.0 +2.0; do
     add a${e}_$h 06_strain/p100/neb/eps$e/q+1/$h
   done
 done
+tail -n +2 $T/dirs.txt | tr "\n" " " > $T/dirs_run.txt   # one line: qsub -v stops at a newline
 echo "folders: $(wc -l < $T/dirs.txt)   DFT energies found: $(grep -vc ' NA$' $T/dft_energies.txt) of $(wc -l < $T/dft_energies.txt)"
 grep ' NA$' $T/dft_energies.txt | head
