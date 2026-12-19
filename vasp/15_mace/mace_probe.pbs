@@ -1,0 +1,26 @@
+#!/bin/bash
+# MACE probe (20 Dec): build the dataset, then 1 epoch on 60 structures to measure time and memory.
+#PBS -N mace_probe
+#PBS -q std40
+#PBS -l nodes=1:ppn=40
+#PBS -l walltime=04:00:00
+#PBS -j oe
+cd $PBS_O_WORKDIR                      # ~/cspbi3/vasp
+source ~/venvs/mace/bin/activate
+export OMP_NUM_THREADS=40
+( while true; do echo "$(date '+%m-%d %H:%M') $(free -g | awk '/Mem/{print "used="$3"G"}')" >> 15_mace/mem_probe.log; sleep 120; done ) &
+python 15_mace/mace_data.py
+python - <<'PY'
+from ase.io import read, write
+tr = read("15_mace/train.xyz", index=":")
+neb = [a for a in tr if a.info.get("config_type") == "neb"][:40]
+mlab = [a for a in tr if a.info.get("config_type", "").startswith("mlab")][:20]
+write("15_mace/train_small.xyz", neb + mlab)
+PY
+cd 15_mace
+/usr/bin/time -v mace_run_train --name=probe --foundation_model=medium --multiheads_finetuning=False \
+  --train_file=train_small.xyz --valid_fraction=0.1 --energy_key=REF_energy --forces_key=REF_forces \
+  --E0s=average --energy_weight=1.0 --forces_weight=10.0 --batch_size=2 --valid_batch_size=2 \
+  --max_num_epochs=1 --lr=0.01 --ema --ema_decay=0.99 --amsgrad --default_dtype=float64 --device=cpu --seed=1 \
+  > probe_train.log 2>&1
+tail -25 probe_train.log; grep -i "Maximum resident" probe_train.log
