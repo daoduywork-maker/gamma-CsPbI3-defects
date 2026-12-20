@@ -32,3 +32,16 @@ CHGCAR
 *.vrb
 *.bbl
 *.blg
+
+# build and transfer by-products (20 Dec)
+*.tgz
+*.tmp
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.fdb_latexmk
+assets/_views/
+vasp/14_mltest/*/
