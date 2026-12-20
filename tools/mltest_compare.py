@@ -5,11 +5,12 @@ End-point DFT energies (no OSZICAR in the NEB folders) from neb_data.txt (0 %) a
 vacancy supercells (+-2 %, NOTES 8-9 Dec). Energies along each path relative to image 00.
 Output: vasp/14_mltest/compare.txt
 """
-import numpy as np
+import numpy as np, sys
+PREFIX = sys.argv[1] if len(sys.argv) > 1 else "ml"   # "ml" = VASP MLFF, "mace" = MACE
 from pathlib import Path
 V = Path(__file__).resolve().parents[1] / "vasp"
 T = V / "14_mltest"
-ml = {l.split()[0]: float(l.split()[1]) for l in open(T / "ml_energies.txt")}
+ml = {l.split()[0]: float(l.split()[1]) for l in open(T / f"{PREFIX}_energies.txt")}
 dft = {}
 for l in open(T / "dft_energies.txt"):
     n, i, e = l.split()
@@ -42,7 +43,7 @@ for p in paths:
     top = int(np.argmax(d[1:5])) + 1
     fe = []
     for i in imgs[1:5]:
-        a, b = T / i.split("/")[-1] / "dft_forces.txt", T / i / "ml_forces.txt"
+        a, b = T / i.split("/")[-1] / "dft_forces.txt", T / i / f"{PREFIX}_forces.txt"
         if a.exists() and b.exists():
             fe.append(forces(b) - forces(a))
     fs = fe[top - 1] if len(fe) == 4 else None
@@ -56,4 +57,4 @@ for p in paths:
 dEa = np.array(dEa)
 rows += ["", f"barrier error (ML - DFT): mean {dEa.mean():+.1f} meV, mean |.| {np.abs(dEa).mean():.1f} meV, max |.| {np.abs(dEa).max():.1f} meV, n = {len(dEa)}",
          f"force RMSE over images 01-04: mean {np.mean(rmsF):.3f} eV/A (per path {min(rmsF):.3f}-{max(rmsF):.3f})"]
-txt = "\n".join(rows); print(txt); (T / "compare.txt").write_text(txt + "\n")
+txt = "\n".join(rows); print(txt); (T / f"compare_{PREFIX}.txt").write_text(txt + "\n")

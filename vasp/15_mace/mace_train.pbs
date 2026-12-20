@@ -1,0 +1,27 @@
+#!/bin/bash
+# MACE fine-tuning (20 Dec): MACE-MP-0 medium on 15_mace/train.xyz (2778 structures, 1.04 M force labels),
+# energies only on the 159-atom V_I+ cells (REF_energy removed elsewhere). Checkpoints every epoch:
+# resubmit the same script to continue (--restart_latest). Then the test-C evaluation (mace_eval.py).
+#PBS -N mace_ft
+#PBS -q std40
+#PBS -l nodes=1:ppn=40
+#PBS -l walltime=150:00:00
+#PBS -j oe
+cd $PBS_O_WORKDIR                      # ~/cspbi3/vasp
+source ~/venvs/mace/bin/activate
+export OMP_NUM_THREADS=40
+( while true; do echo "$(date '+%m-%d %H:%M') $(free -g | awk '/Mem/{print "used="$3"G"}')" >> 15_mace/mem_train.log; sleep 600; done ) &
+cd 15_mace
+mace_run_train --name=ft1 --foundation_model=medium --multiheads_finetuning=False \
+  --train_file=train.xyz --valid_fraction=0.05 --test_file=test.xyz \
+  --energy_key=REF_energy --forces_key=REF_forces --E0s=foundation \
+  --energy_weight=1.0 --forces_weight=10.0 --swa --start_swa=35 --swa_energy_weight=100.0 --swa_forces_weight=10.0 \
+  --batch_size=4 --valid_batch_size=4 --max_num_epochs=50 --patience=15 --eval_interval=1 \
+  --lr=0.01 --ema --ema_decay=0.99 --amsgrad --default_dtype=float64 --device=cpu --seed=1 \
+  --restart_latest --save_cpu >> ft1_train.log 2>&1
+cd ..
+M=$(ls -t 15_mace/ft1*.model 2>/dev/null | grep -v compiled | head -1)
+echo "model: $M"
+[ -n "$M" ] && python 15_mace/mace_eval.py $M > 15_mace/ft1_eval.txt 2>&1 && tail -3 15_mace/ft1_eval.txt
+tar czf mace_results.tgz 14_mltest/mace_energies.txt 14_mltest/*/mace_forces.txt 15_mace/ft1_eval.txt 15_mace/ft1_train.log 2>/dev/null
+ls -la mace_results.tgz
