@@ -1,0 +1,1 @@
+16_vineyard/S2_min00 16_vineyard/S2_saddle 16_vineyard/S2_min05 16_vineyard/S1_min00 16_vineyard/S1_saddle 16_vineyard/S4_min00 16_vineyard/S4_saddle 16_vineyard/S4_min05 16_vineyard/S5_min00 16_vineyard/S5_saddle 16_vineyard/S5_min05 16_vineyard/S6_min00 16_vineyard/S6_saddle
